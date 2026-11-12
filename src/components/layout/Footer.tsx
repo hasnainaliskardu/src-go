@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowUpRight, Instagram, Facebook, MessageCircle, Mail, MapPin } from 'lucide-react';
-import { SRC_COMPANY_INFO } from '../../data/mockData';
+import { ArrowUpRight, Instagram, Facebook, MessageCircle, Mail, MapPin, Building2 } from 'lucide-react';
+import { SRS_COMPANY_INFO, MOCK_CORPORATE_PROJECTS } from '../../data/mockData';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -9,12 +9,12 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="w-full bg-white text-[#121212] border-t border-neutral-200/80 pt-16 pb-12 mt-20">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-neutral-100">
           {/* Left Column: Brand & Bio */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="md:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#121212] flex items-center justify-center text-white">
+              <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -28,29 +28,36 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   <line x1="12" y1="2" x2="12" y2="8.5" />
                 </svg>
               </div>
-              <span className="text-xl font-extrabold tracking-tight text-[#121212]">
-                SRC
-              </span>
+              <div className="flex flex-col">
+                <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
+                  SRS
+                </span>
+                <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
+                  Co. Private Limited
+                </span>
+              </div>
             </div>
-            <p className="text-sm leading-relaxed text-[#717171] max-w-sm">
-              SRC develops and curates ultra-luxury architectural residences, mountain chalets, and scenic residential complexes across the breathtaking landscapes of Skardu and Gilgit-Baltistan.
+
+            <p className="text-xs leading-relaxed text-[#717171] max-w-sm">
+              SRS Co. Private Limited is a diversified multi-industry corporate group operating across Real Estate Development, Civil Construction, Heavy Pipe Manufacturing, Agribusiness, Industrial Crushing Plants, and Global BPO Technology Solutions.
             </p>
-            <div className="flex items-center gap-2 text-xs text-[#717171] pt-2">
-              <MapPin className="w-4 h-4 text-[#121212]" />
-              <span>{SRC_COMPANY_INFO.address}</span>
+
+            <div className="flex items-start gap-2 text-xs text-[#717171] pt-1">
+              <MapPin className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
+              <span>{SRS_COMPANY_INFO.address}</span>
             </div>
           </div>
 
-          {/* Middle Column: Quick Links */}
-          <div className="md:col-span-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-5">
-              Navigation
+          {/* Column 2: Company Navigation */}
+          <div className="md:col-span-2">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-4">
+              Company
             </h4>
-            <ul className="space-y-3 text-sm text-[#717171]">
+            <ul className="space-y-2.5 text-xs text-[#717171]">
               <li>
                 <button
                   onClick={() => onNavigate('/')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer"
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
                   Home
                 </button>
@@ -58,89 +65,115 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   onClick={() => onNavigate('/about')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer"
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
                   About Us
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('/properties')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer"
+                  onClick={() => onNavigate('/projects')}
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
-                  Properties
+                  Our Business Divisions
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('/agents')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer"
+                  onClick={() => onNavigate('/projects')}
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
-                  Agents
+                  Corporate Projects
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('/properties')}
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
+                >
+                  Properties & Residencies
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('/book-meeting')}
+                  className="hover:text-[#121212] font-semibold text-[#121212] transition-colors cursor-pointer text-left"
+                >
+                  Book a Meeting
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => onNavigate('/contact')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer"
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
                   Contact Us
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('/404')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer text-xs text-neutral-400"
-                >
-                  404 Preview
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Right Column: Connect & Channels */}
-          <div className="md:col-span-4">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-5">
-              Direct Inquiries
+          {/* Column 3: Corporate Projects (All 8) */}
+          <div className="md:col-span-3">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-4">
+              Corporate Projects
             </h4>
-            <div className="space-y-3 text-sm">
+            <ul className="space-y-2 text-xs text-[#717171]">
+              {MOCK_CORPORATE_PROJECTS.map((proj) => (
+                <li key={proj.id}>
+                  <button
+                    onClick={() => onNavigate(`/projects/${proj.slug}`)}
+                    className="hover:text-[#121212] transition-colors cursor-pointer text-left block truncate max-w-full"
+                  >
+                    {proj.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Inquiries & Watermark */}
+          <div className="md:col-span-3 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-4">
+              Liaison & Channels
+            </h4>
+            <div className="space-y-2.5 text-xs">
               <a
-                href={`mailto:${SRC_COMPANY_INFO.email}`}
-                className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/30 border border-neutral-100 transition-colors group"
+                href={`mailto:${SRS_COMPANY_INFO.email}`}
+                className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/40 border border-neutral-100 transition-colors group"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#121212]" />
-                  <span className="font-medium text-[#121212]">{SRC_COMPANY_INFO.email}</span>
+                  <span className="font-semibold text-[#121212]">{SRS_COMPANY_INFO.email}</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#717171] group-hover:text-[#121212] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#717171] group-hover:text-[#121212]" />
               </a>
 
               <a
-                href={`https://wa.me/${SRC_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${SRS_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/30 border border-neutral-100 transition-colors group"
+                className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/40 border border-neutral-100 transition-colors group"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <MessageCircle className="w-4 h-4 text-emerald-600" />
-                  <span className="font-medium text-[#121212]">WhatsApp Concierge</span>
+                  <span className="font-semibold text-[#121212]">WhatsApp Executive Desk</span>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#717171] group-hover:text-[#121212] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#717171] group-hover:text-[#121212]" />
               </a>
             </div>
 
-            {/* Social Channels */}
-            <div className="flex items-center gap-4 mt-6">
+            <div className="flex items-center gap-3 pt-2">
               <a
                 href="#instagram"
-                className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center text-[#121212] hover:bg-[#121212] hover:text-white transition-colors"
+                className="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center text-[#121212] hover:bg-[#121212] hover:text-white transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram className="w-4 h-4" />
               </a>
               <a
                 href="#facebook"
-                className="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center text-[#121212] hover:bg-[#121212] hover:text-white transition-colors"
+                className="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center text-[#121212] hover:bg-[#121212] hover:text-white transition-colors"
                 aria-label="Facebook"
               >
                 <Facebook className="w-4 h-4" />
@@ -152,7 +185,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom Bar with SkarduX Watermark */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#717171]">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p>© 2026 SRC. All Rights Reserved. Built for Skardu, Gilgit-Baltistan, Pakistan.</p>
+            <p>© 2026 SRS Co. Private Limited. All Rights Reserved. SECP Registered.</p>
             <span className="hidden sm:inline text-neutral-300">|</span>
             <div className="flex items-center gap-1.5">
               <span>Crafted & Engineered by</span>
@@ -172,8 +205,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           <div className="flex items-center gap-6">
             <span className="hover:text-[#121212] cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-[#121212] cursor-pointer">Terms of Service</span>
-            <span className="hover:text-[#121212] cursor-pointer">Deed & Title Verification</span>
+            <span className="hover:text-[#121212] cursor-pointer">Terms & Conditions</span>
+            <span className="hover:text-[#121212] cursor-pointer">Corporate Governance</span>
           </div>
         </div>
       </div>

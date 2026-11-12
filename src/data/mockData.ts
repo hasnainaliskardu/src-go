@@ -1,19 +1,24 @@
-import { Agent, Property } from '../types';
+import { Agent, Property, CorporateProject } from '../types';
 
-export const SRC_COMPANY_INFO = {
-  name: 'SRC',
-  fullName: 'SRC Real Estate & Developments',
-  tagline: 'Modern Properties for Your Life.',
-  address: 'Main Airport Road, Near Shangrila View, Skardu, Gilgit-Baltistan, Pakistan',
-  phone: '+92 5815 920456',
+export const SRS_COMPANY_INFO = {
+  name: 'SRS',
+  shortName: 'SRS Co.',
+  fullName: 'SRS Co. Private Limited',
+  tagline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
+  description:
+    'SRS Co. Private Limited is a diversified multi-industry corporate conglomerate with established operational leadership across Real Estate, Civil Construction, Industrial Pipe Manufacturing, Modern Agriculture, Crushing Plants, and Global BPO Technology Services.',
+  address: 'Corporate Headquarters: Blue Area, Islamabad & Regional Offices in Rawalpindi & Skardu, Pakistan',
+  phone: '+92 51 8443900',
   whatsapp: '+92 300 8594123',
-  email: 'concierge@src-properties.com',
+  email: 'corporate@srs-group.com',
   foundedYear: 2001,
-  activeProjects: 16,
+  activeProjects: 8,
   totalProperties: 1247,
   happyClients: 15400,
   yearsExperience: 25,
 };
+
+export const SRC_COMPANY_INFO = SRS_COMPANY_INFO;
 
 export const MOCK_AGENTS: Agent[] = [
   {
@@ -433,3 +438,390 @@ export const MOCK_PROPERTIES: Property[] = [
     amenities: ['Private Infinity Pool', 'Elevator Direct', '360 Karakoram Views', 'Concierge Service'],
   },
 ];
+
+export const BUSINESS_DIVISIONS = [
+  {
+    id: 'div-real-estate',
+    title: 'Real Estate & Property Development',
+    category: 'Real Estate',
+    description:
+      'Developing premier residential landmarks, luxury alpine villas, and prime commercial properties across Rawalpindi, Islamabad, and Skardu.',
+    image: '/assets/images/hero_modern_architecture_1794461372619.jpg',
+    projectCount: '3 Signature Residencies',
+    link: '/properties',
+  },
+  {
+    id: 'div-construction',
+    title: 'Construction & Infrastructure',
+    category: 'Construction',
+    description:
+      'Civil engineering, commercial high-rise construction, infrastructure development, and industrial turnkey project execution.',
+    image: '/assets/images/project_construction_site_1794499939028.jpg',
+    projectCount: '12+ Active Sites',
+    link: '/projects/construction',
+  },
+  {
+    id: 'div-manufacturing',
+    title: 'Pipe Manufacturing',
+    category: 'Manufacturing',
+    description:
+      'High-grade industrial HDPE, PVC, and structural steel pipe production serving municipal, agricultural, and industrial infrastructure.',
+    image: '/assets/images/project_pipe_factory_1794499938023.jpg',
+    projectCount: '45,000 Tons/Yr Capacity',
+    link: '/projects/pipe-factory',
+  },
+  {
+    id: 'div-agriculture',
+    title: 'Agriculture & Farming',
+    category: 'Agriculture',
+    description:
+      'Sustainable high-yield agribusiness, precision pivot irrigation farming, commercial orchards, and cold-storage distribution.',
+    image: '/assets/images/project_farm_center_1794499938035.jpg',
+    projectCount: '1,500+ Cultivated Acres',
+    link: '/projects/farm-center',
+  },
+  {
+    id: 'div-industrial',
+    title: 'Industrial Operations',
+    category: 'Industrial',
+    description:
+      'Heavy-duty stone crushing plants, quarry aggregate processing, and engineered building materials for mega infrastructure.',
+    image: '/assets/images/project_crusher_plant_1794499938479.jpg',
+    projectCount: '350 Tons/Hr Throughput',
+    link: '/projects/crusher-plant',
+  },
+  {
+    id: 'div-technology',
+    title: 'Technology & BPO Services',
+    category: 'Technology',
+    description:
+      'Harmayun Z Optimum Solution delivering enterprise customer lifecycle management, back-office automation, and digital technology solutions.',
+    image: '/assets/images/project_bpo_tech_office_1794499938901.jpg',
+    projectCount: '24/7 Global Delivery',
+    link: '/projects/harmayun-z-optimum-solution',
+  },
+];
+
+export const MOCK_CORPORATE_PROJECTS: CorporateProject[] = [
+  {
+    id: 'proj-1',
+    slug: 'construction',
+    name: 'Construction Sites',
+    category: 'Civil & Commercial Infrastructure',
+    industry: 'Construction',
+    shortDescription:
+      'Turnkey civil engineering, multi-story structural framing, and high-spec infrastructure development across Pakistan.',
+    fullDescription:
+      'SRS Co. Private Limited operates full-scale construction divisions executing high-rise residential towers, civic infrastructure, structural steel frameworks, and heavy foundations. Driven by licensed engineers, rigorous safety standards, and cutting-edge tower crane logistics, our construction teams deliver enduring engineering quality on time and within budget.',
+    image: '/assets/images/project_construction_site_1794499939028.jpg',
+    gallery: [
+      '/assets/images/project_construction_site_1794499939028.jpg',
+      '/assets/images/project_crusher_plant_1794499938479.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+    ],
+    location: 'Islamabad, Rawalpindi & Northern Territories, Pakistan',
+    status: 'Multiple Active Sites Under Execution',
+    highlights: [
+      'Seismic-resistant reinforced concrete engineering standards',
+      'Modern fleet of automated tower cranes and batching logistics',
+      'Certified QA/QC laboratory testing on all structural materials',
+      'Sustainable site management reducing waste footprint by 28%',
+    ],
+    specifications: [
+      { label: 'Active Projects', value: '14 Sites' },
+      { label: 'Total Built Area', value: '1.8M+ Sq Ft' },
+      { label: 'Workforce', value: '650+ Engineers & Artisans' },
+      { label: 'Safety Record', value: 'Zero Lost-Time Incidents (2025-2026)' },
+    ],
+    relatedProjectSlugs: ['crusher-plant', 'karakoram-residency-rawalpindi', 'pipe-factory'],
+  },
+  {
+    id: 'proj-2',
+    slug: 'pipe-factory',
+    name: 'Pipe Factory',
+    category: 'Industrial Manufacturing & Extrusion',
+    industry: 'Manufacturing',
+    shortDescription:
+      'State-of-the-art manufacturing plant producing high-density polyethylene (HDPE), PVC, and industrial structural conduits.',
+    fullDescription:
+      'Our Pipe Manufacturing plant represents a major industrial cornerstone of SRS Co. Private Limited. Equipped with automated European extrusion technology and computerized laser diameter calibration, our facility fabricates resilient pipes designed for municipal water supplies, gas conveyance, irrigation microgrids, and electrical protection.',
+    image: '/assets/images/project_pipe_factory_1794499938023.jpg',
+    gallery: [
+      '/assets/images/project_pipe_factory_1794499938023.jpg',
+      '/assets/images/project_crusher_plant_1794499938479.jpg',
+      '/assets/images/project_construction_site_1794499939028.jpg',
+    ],
+    location: 'SRS Industrial Zone, Punjab / Rawalpindi Corridor',
+    status: 'Operational 24/7 Production Lines',
+    highlights: [
+      'High-pressure HDPE piping ranging from 20mm up to 630mm diameter',
+      'ISO-certified raw polymer formulation and tensile testing lab',
+      'High impact resistance suited for alpine freeze-thaw cycles',
+      'Dedicated supply chain directly serving regional mega projects',
+    ],
+    specifications: [
+      { label: 'Annual Capacity', value: '45,000 Metric Tons' },
+      { label: 'Extrusion Lines', value: '6 High-Speed Continuous Lines' },
+      { label: 'Pressure Ratings', value: 'PN 6 to PN 25 Standards' },
+      { label: 'Certification', value: 'PSQCA & ISO 9001:2015 Compliant' },
+    ],
+    relatedProjectSlugs: ['construction', 'farm-center', 'crusher-plant'],
+  },
+  {
+    id: 'proj-3',
+    slug: 'farm-center',
+    name: 'SRS Farm Center',
+    category: 'Agribusiness & Precision Horticulture',
+    industry: 'Agriculture',
+    shortDescription:
+      'Vast modern agricultural enterprise incorporating laser leveling, smart drip irrigation, and high-altitude organic orchards.',
+    fullDescription:
+      'SRS Farm Center leads modern agricultural innovation through climate-smart farming, precision drip irrigation, high-density organic fruit orchards, and sustainable cereal cultivation. Integrating ecological water conservation and temperature-controlled post-harvest logistics, the center contributes meaningfully to national food security and export-grade organic produce.',
+    image: '/assets/images/project_farm_center_1794499938035.jpg',
+    gallery: [
+      '/assets/images/project_farm_center_1794499938035.jpg',
+      '/assets/images/architecture_green_valley_1794461373979.jpg',
+      '/assets/images/project_pipe_factory_1794499938023.jpg',
+    ],
+    location: 'Agricultural Hub, Punjab & Gilgit-Baltistan Valley Estates',
+    status: 'Active Harvest & Expansion Phase',
+    highlights: [
+      'Automated drip and center-pivot irrigation network reducing water consumption by 40%',
+      'Organic apricot, cherry, and almond groves leveraging clean glacial water',
+      'Cold-chain storage facility preserving nutritional freshness for nationwide distribution',
+      'Agricultural research center supporting local farming cooperatives',
+    ],
+    specifications: [
+      { label: 'Cultivated Area', value: '1,500+ Productive Acres' },
+      { label: 'Orchard Trees', value: '75,000+ Fruit Bearing Trees' },
+      { label: 'Irrigation Efficiency', value: '92% Water Conservation Metric' },
+      { label: 'Cold Storage', value: '5,000 Metric Tons Capacity' },
+    ],
+    relatedProjectSlugs: ['pipe-factory', 'karakoram-residency-skardu', 'construction'],
+  },
+  {
+    id: 'proj-4',
+    slug: 'crusher-plant',
+    name: 'Crusher Plant',
+    category: 'Heavy Mining & Aggregate Processing',
+    industry: 'Industrial',
+    shortDescription:
+      'Advanced aggregate crushing and screening facility supplying high-spec structural gravel, base coarse, and washed sand.',
+    fullDescription:
+      'Operating high-capacity industrial cone crushers, primary jaw systems, and vibratory sorting screens, the SRS Crusher Plant processes premium mountain stone into precise aggregate sizes. We supply the vital foundation materials for regional motorways, bridges, airport runways, and commercial multi-story developments.',
+    image: '/assets/images/project_crusher_plant_1794499938479.jpg',
+    gallery: [
+      '/assets/images/project_crusher_plant_1794499938479.jpg',
+      '/assets/images/project_construction_site_1794499939028.jpg',
+      '/assets/images/project_pipe_factory_1794499938023.jpg',
+    ],
+    location: 'Margalla / Northern Mineral Processing Zone',
+    status: 'Full Commercial Operations',
+    highlights: [
+      'Multi-stage crushing producing 0-5mm, 10mm, 20mm, and sub-base grades',
+      'Wet washing system to minimize silt and guarantee compressive concrete strength',
+      'Dust suppression mist cannons and environmental buffer zones',
+      'On-site computerized weighbridge and heavy logistics fleet',
+    ],
+    specifications: [
+      { label: 'Hourly Output', value: '350 Tons Per Hour' },
+      { label: 'Machinery', value: 'Heavy Primary Jaw & Secondary Cone Systems' },
+      { label: 'Stockyard Size', value: '25 Acres Storage & Dispatch' },
+      { label: 'Transport Fleet', value: '30+ Dedicated Heavy Dumpers' },
+    ],
+    relatedProjectSlugs: ['construction', 'pipe-factory', 'karakoram-residency-rawalpindi'],
+  },
+  {
+    id: 'proj-5',
+    slug: 'karakoram-residency-rawalpindi',
+    name: 'Karakoram Residency Rawalpindi',
+    category: 'Urban Luxury Residential Complex',
+    industry: 'Real Estate',
+    shortDescription:
+      'Premium multi-story apartment community with panoramic city views, subterranean parking, and comprehensive family amenities.',
+    fullDescription:
+      'Karakoram Residency Rawalpindi brings high-end architectural living to the twin cities corridor. Engineered with contemporary facade geometries, spacious executive apartments, multi-tier security, and private recreation terraces, this development represents our commitment to accessible urban luxury for forward-thinking families and investors.',
+    image: '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+    gallery: [
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
+    ],
+    location: 'Strategic Sector, Rawalpindi Twin Cities Gateway',
+    status: 'Completed & Handed Over / Selected Units Available',
+    highlights: [
+      'Spacious 2, 3, and 4-bedroom executive floor plans',
+      'Dual high-speed passenger and stretcher elevators with backup power',
+      'Dedicated basement car parking and 24/7 CCTV surveillance',
+      'Close proximity to metro routes, commercial avenues, and hospitals',
+    ],
+    specifications: [
+      { label: 'Number of Floors', value: '12 Stories' },
+      { label: 'Total Units', value: '180 Luxury Residences' },
+      { label: 'Completion', value: 'Successfully Delivered' },
+      { label: 'Rental Yield', value: '8.5% Annual Projected Return' },
+    ],
+    relatedProjectSlugs: ['karakoram-residency-heights', 'karakoram-residency-skardu', 'construction'],
+  },
+  {
+    id: 'proj-6',
+    slug: 'karakoram-residency-heights',
+    name: 'Karakoram Residency Heights, Ali Pur, Islamabad',
+    category: 'Scenic Hillside Residential Tower',
+    industry: 'Real Estate',
+    shortDescription:
+      'Boutique executive residences situated on the serene Ali Pur slopes of Islamabad, blending natural tranquility with capital convenience.',
+    fullDescription:
+      'Perched in the lush green foothills of Ali Pur, Islamabad, Karakoram Residency Heights delivers an exclusive sanctuary for those who value privacy, panoramic views of the Margalla skyline, and contemporary luxury. Every residence boasts spacious balconies, European bath fittings, and energy-conscious architectural orientation.',
+    image: '/assets/images/architecture_green_valley_1794461373979.jpg',
+    gallery: [
+      '/assets/images/architecture_green_valley_1794461373979.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
+    ],
+    location: 'Ali Pur Farash Ridge, Islamabad Capital Territory',
+    status: 'Under Active Finishing & Booking Phase',
+    highlights: [
+      'Unobstructed Margalla and Rawal Lake panoramic outlooks',
+      'Gourmet open kitchens with imported granite counters',
+      'Rooftop infinity viewing pavilion and landscaped community deck',
+      'Reinforced thermal insulation ensuring cooler summers and warm winters',
+    ],
+    specifications: [
+      { label: 'Total Units', value: '96 Exclusive Residences' },
+      { label: 'Floor Heights', value: '10.5 Ft Clear Ceiling Heights' },
+      { label: 'Possession Date', value: 'Q4 2025 / Q1 2026' },
+      { label: 'Security', value: 'Gated Biometric Access' },
+    ],
+    relatedProjectSlugs: ['karakoram-residency-rawalpindi', 'karakoram-residency-skardu', 'construction'],
+  },
+  {
+    id: 'proj-7',
+    slug: 'karakoram-residency-skardu',
+    name: 'Karakoram Residency Skardu',
+    category: 'High-Altitude Luxury Mountain Retreat',
+    industry: 'Real Estate',
+    shortDescription:
+      'World-class alpine residences overlooking the Indus River and snowy Karakoram peaks with geothermal heating and concierge stays.',
+    fullDescription:
+      'The flagship hospitality and holiday home development of SRS Co. Private Limited. Karakoram Residency Skardu fuses Scandinavian bioclimatic architecture with centuries-old Balti stonemasonry. Offering fully serviced luxury apartments, radiant underfloor heating, and bespoke holiday rental management for global mountain travelers and investors.',
+    image: '/assets/images/hero_modern_architecture_1794461372619.jpg',
+    gallery: [
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+    ],
+    location: 'Upper Kachura Sector, Skardu, Gilgit-Baltistan',
+    status: 'Operational Holiday Suites & Prime Residential Units',
+    highlights: [
+      'Triple-glazed panoramic alpine windows framing 360-degree Karakoram peaks',
+      'Geothermal hydronic floor heating and dual solar microgrid backup',
+      'Turnkey hotel-grade rental management producing seasonal yield',
+      'Private cantilevered viewing deck, sauna, and alpine lounge',
+    ],
+    specifications: [
+      { label: 'Elevation', value: '2,228 Meters Above Sea Level' },
+      { label: 'Units', value: '48 Alpine Suites & Penthouses' },
+      { label: 'Nightly Rates', value: 'from $75 / night' },
+      { label: 'Guest Rating', value: '4.96 ★ Verified Feedback' },
+    ],
+    relatedProjectSlugs: ['karakoram-residency-heights', 'farm-center', 'construction'],
+  },
+  {
+    id: 'proj-8',
+    slug: 'harmayun-z-optimum-solution',
+    name: 'Harmayun Z Optimum Solution BPO',
+    category: 'Global Business Process Outsourcing & Tech',
+    industry: 'Technology',
+    shortDescription:
+      'Cutting-edge technology center providing 24/7 omni-channel customer support, business process automation, and IT managed services.',
+    fullDescription:
+      'Harmayun Z Optimum Solution represents the digital and knowledge-economy frontier of SRS Co. Private Limited. Housing high-speed redundant optical fiber conduits, state-of-the-art contact centers, and certified technical teams, we empower domestic and international enterprises with customer experience operations, back-office data processing, and custom technology workflows.',
+    image: '/assets/images/project_bpo_tech_office_1794499938901.jpg',
+    gallery: [
+      '/assets/images/project_bpo_tech_office_1794499938901.jpg',
+      '/assets/images/project_construction_site_1794499939028.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+    ],
+    location: 'Corporate Tech Tower, Islamabad & Skardu Digital Center',
+    status: 'Operational 24/7/365 Global Shifts',
+    highlights: [
+      'Tier-3 redundant electrical and internet infrastructure with 99.99% uptime',
+      'PCI-DSS and ISO 27001 data security compliance protocols',
+      'Bilingual customer service specialists (English, Urdu, Arabic)',
+      'Custom ERP, cloud data workflows, and CRM integration capabilities',
+    ],
+    specifications: [
+      { label: 'Workstations', value: '300+ Active Seats' },
+      { label: 'Client Coverage', value: 'US, UK, Middle East & Domestic' },
+      { label: 'SLA Performance', value: '98.8% First Call Resolution' },
+      { label: 'Operating Mode', value: '24/7 Continuous Shifts' },
+    ],
+    relatedProjectSlugs: ['construction', 'pipe-factory', 'karakoram-residency-skardu'],
+  },
+];
+
+export const HERO_SLIDES = [
+  {
+    id: 'slide-1',
+    headline: 'SRS Co. Private Limited',
+    subtitle: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
+    industry: 'Diversified Corporate Group',
+    image: '/assets/images/hero_modern_architecture_1794461372619.jpg',
+    projectLink: '/about',
+    projectTitle: 'Multi-Industry Corporate Portfolio',
+    description: 'Operating across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, and Global Technology.',
+  },
+  {
+    id: 'slide-2',
+    headline: 'Construction & Civil Engineering',
+    subtitle: 'High-Rise Developments & Heavy Civic Infrastructure.',
+    industry: 'Construction Division',
+    image: '/assets/images/project_construction_site_1794499939028.jpg',
+    projectLink: '/projects/construction',
+    projectTitle: 'Construction Sites — Nationwide',
+    description: 'Turnkey structural framing, tower crane logistics, and commercial high-rises delivered to highest engineering standards.',
+  },
+  {
+    id: 'slide-3',
+    headline: 'Industrial Pipe Manufacturing',
+    subtitle: 'High-Density Polyethylene & Heavy Infrastructure Conduits.',
+    industry: 'Manufacturing Division',
+    image: '/assets/images/project_pipe_factory_1794499938023.jpg',
+    projectLink: '/projects/pipe-factory',
+    projectTitle: 'Pipe Factory — 45,000 Tons/Yr',
+    description: 'European extrusion lines fabricating precision HDPE and structural piping for water, gas, and power grids.',
+  },
+  {
+    id: 'slide-4',
+    headline: 'Sustainable Modern Agriculture',
+    subtitle: 'High-Yield Horticulture, Orchards & Precision Drip Irrigation.',
+    industry: 'Agribusiness Division',
+    image: '/assets/images/project_farm_center_1794499938035.jpg',
+    projectLink: '/projects/farm-center',
+    projectTitle: 'SRS Farm Center — 1,500+ Acres',
+    description: 'Pioneering organic cultivation, cold-chain distribution, and climate-smart irrigation in Punjab and Gilgit-Baltistan.',
+  },
+  {
+    id: 'slide-5',
+    headline: 'Heavy Industrial Stone Processing',
+    subtitle: 'Crushing Plants Supplying Mega Infrastructure Projects.',
+    industry: 'Industrial Operations',
+    image: '/assets/images/project_crusher_plant_1794499938479.jpg',
+    projectLink: '/projects/crusher-plant',
+    projectTitle: 'Crusher Plant — 350 Tons/Hr',
+    description: 'High-spec graded stone aggregates, washed sand, and sub-base materials for motorways, airports, and towers.',
+  },
+  {
+    id: 'slide-6',
+    headline: 'Global BPO & Technology Solutions',
+    subtitle: 'Harmayun Z Optimum Solution Empowering Global Enterprises.',
+    industry: 'Technology Division',
+    image: '/assets/images/project_bpo_tech_office_1794499938901.jpg',
+    projectLink: '/projects/harmayun-z-optimum-solution',
+    projectTitle: 'Harmayun Z Optimum Solution BPO',
+    description: '24/7 enterprise customer support, workflow automation, and specialized IT managed solutions.',
+  },
+];
+

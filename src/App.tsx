@@ -8,15 +8,20 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { AgentsPage } from './pages/AgentsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { ProjectsDirectoryPage } from './pages/ProjectsDirectoryPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { BookMeetingPage } from './pages/BookMeetingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AuthModal } from './components/modals/AuthModal';
 import { BookingSuccessModal } from './components/modals/BookingSuccessModal';
-import { MOCK_PROPERTIES } from './data/mockData';
+import { MOCK_PROPERTIES, MOCK_CORPORATE_PROJECTS } from './data/mockData';
 import { BookingDetails, ConfirmedReservation, UserProfile } from './types';
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>('/');
   const [selectedPropertySlug, setSelectedPropertySlug] = useState<string>('786-sw-123th-ave');
+  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string>('construction');
+  const [meetingDepartment, setMeetingDepartment] = useState<string>('General Business Enquiry');
 
   // Active booking for checkout flow
   const defaultProperty = MOCK_PROPERTIES[0];
@@ -121,6 +126,11 @@ export default function App() {
     navigateTo(`/property/${slug}`);
   };
 
+  const handleSelectProject = (slug: string) => {
+    setSelectedProjectSlug(slug);
+    navigateTo(`/projects/${slug}`);
+  };
+
   const handleProceedToCheckout = (booking: BookingDetails) => {
     setActiveBooking(booking);
     navigateTo('/checkout');
@@ -149,6 +159,44 @@ export default function App() {
         <HomePage
           onNavigate={navigateTo}
           onSelectProperty={handleSelectProperty}
+          onSelectProject={handleSelectProject}
+        />
+      );
+    }
+
+    if (currentPath === '/projects') {
+      return (
+        <ProjectsDirectoryPage
+          onNavigate={navigateTo}
+          onSelectProject={handleSelectProject}
+        />
+      );
+    }
+
+    if (currentPath.startsWith('/projects/')) {
+      const projectSlug = currentPath.replace('/projects/', '').split('?')[0];
+      const matched =
+        MOCK_CORPORATE_PROJECTS.find((p) => p.slug === projectSlug) ||
+        MOCK_CORPORATE_PROJECTS.find((p) => p.slug === selectedProjectSlug) ||
+        MOCK_CORPORATE_PROJECTS[0];
+
+      return (
+        <ProjectDetailPage
+          project={matched}
+          onNavigate={navigateTo}
+          onBookMeeting={(dept) => {
+            setMeetingDepartment(dept);
+            navigateTo('/book-meeting');
+          }}
+        />
+      );
+    }
+
+    if (currentPath === '/book-meeting') {
+      return (
+        <BookMeetingPage
+          onNavigate={navigateTo}
+          preselectedDepartment={meetingDepartment}
         />
       );
     }
@@ -183,7 +231,13 @@ export default function App() {
     }
 
     if (currentPath === '/agents') {
-      return <AgentsPage onNavigate={navigateTo} />;
+      // Directs gracefully to Book a Meeting
+      return (
+        <BookMeetingPage
+          onNavigate={navigateTo}
+          preselectedDepartment="Real Estate"
+        />
+      );
     }
 
     if (currentPath === '/about') {

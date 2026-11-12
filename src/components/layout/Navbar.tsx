@@ -1,6 +1,21 @@
-import React, { useState } from 'react';
-import { Menu, X, User } from 'lucide-react';
-import { UserProfile } from '../../types';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Menu,
+  X,
+  User,
+  ChevronDown,
+  ArrowUpRight,
+  Building2,
+  Factory,
+  Sprout,
+  Truck,
+  Building,
+  Headphones,
+  CalendarCheck,
+} from 'lucide-react';
+import { ImageWithFallback } from '../common/ImageWithFallback';
+import { MOCK_CORPORATE_PROJECTS, SRS_COMPANY_INFO } from '../../data/mockData';
+import { UserProfile, CorporateProject } from '../../types';
 
 interface NavbarProps {
   currentPath: string;
@@ -16,28 +31,67 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const navLinks = [
-    { label: 'About Us', path: '/about' },
-    { label: 'Properties', path: '/properties' },
-    { label: 'Agents', path: '/agents' },
-  ];
+  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
+  const [projectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
+  const [hoveredProject, setHoveredProject] = useState<CorporateProject>(MOCK_CORPORATE_PROJECTS[0]);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleLinkClick = (path: string) => {
     onNavigate(path);
     setMobileMenuOpen(false);
+    setProjectsDropdownOpen(false);
+  };
+
+  const handleMouseEnter = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setProjectsDropdownOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => {
+      setProjectsDropdownOpen(false);
+    }, 250);
+  };
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setProjectsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const getIndustryIcon = (industry: string) => {
+    switch (industry) {
+      case 'Construction':
+        return <Building2 className="w-3.5 h-3.5" />;
+      case 'Manufacturing':
+        return <Factory className="w-3.5 h-3.5" />;
+      case 'Agriculture':
+        return <Sprout className="w-3.5 h-3.5" />;
+      case 'Industrial':
+        return <Truck className="w-3.5 h-3.5" />;
+      case 'Technology':
+        return <Headphones className="w-3.5 h-3.5" />;
+      default:
+        return <Building className="w-3.5 h-3.5" />;
+    }
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md transition-all duration-200">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-4 flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-neutral-100 transition-all duration-200">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-3.5 flex items-center justify-between">
         {/* Brand Logo & Wordmark */}
         <button
           onClick={() => handleLinkClick('/')}
           className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
         >
           {/* Geometric Architectural Hexagon/Stone Icon */}
-          <div className="w-8 h-8 rounded-lg bg-[#121212] flex items-center justify-center text-white transition-transform group-hover:scale-105 duration-200">
+          <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white transition-transform group-hover:scale-105 duration-200 shadow-sm">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -51,48 +105,219 @@ export const Navbar: React.FC<NavbarProps> = ({
               <line x1="12" y1="2" x2="12" y2="8.5" />
             </svg>
           </div>
-          <span className="text-xl font-extrabold tracking-tight text-[#121212]">
-            SRC
-          </span>
+          <div className="flex flex-col">
+            <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
+              SRS
+            </span>
+            <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
+              Co. Private Limited
+            </span>
+          </div>
         </button>
 
         {/* Desktop Navigation Links & Action Buttons */}
-        <div className="hidden md:flex items-center gap-8">
-          <nav className="flex items-center gap-8 text-[15px] font-medium text-[#717171]">
-            {navLinks.map((link) => {
-              const isActive =
-                currentPath === link.path ||
-                (link.path === '/properties' && currentPath.startsWith('/properties'));
-              return (
-                <button
-                  key={link.path}
-                  onClick={() => handleLinkClick(link.path)}
-                  className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
-                    isActive ? 'text-[#121212] font-semibold' : ''
+        <div className="hidden lg:flex items-center gap-8">
+          <nav className="flex items-center gap-7 text-[14px] font-semibold text-[#717171]">
+            <button
+              onClick={() => handleLinkClick('/')}
+              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath === '/' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              Home
+            </button>
+
+            <button
+              onClick={() => handleLinkClick('/about')}
+              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              About Us
+            </button>
+
+            {/* Interactive Mega Dropdown for Projects */}
+            <div
+              className="relative"
+              ref={dropdownRef}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              <button
+                onClick={() => setProjectsDropdownOpen((prev) => !prev)}
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap py-2 ${
+                  currentPath.startsWith('/projects') ? 'text-[#121212] font-bold' : ''
+                }`}
+              >
+                <span>Projects</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    projectsDropdownOpen ? 'rotate-180 text-[#121212]' : ''
                   }`}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
+                />
+              </button>
+
+              {/* Mega Dropdown Panel */}
+              {projectsDropdownOpen && (
+                <div className="absolute top-full -left-20 w-[840px] bg-white rounded-[28px] border border-neutral-200/90 shadow-2xl p-6 mt-1 grid grid-cols-12 gap-6 animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+                  {/* Left Column: 8 Projects List */}
+                  <div className="col-span-7 pr-4 border-r border-neutral-100 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between pb-3 mb-2 border-b border-neutral-100">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#717171]">
+                          SRS Corporate Projects ({MOCK_CORPORATE_PROJECTS.length})
+                        </span>
+                        <button
+                          onClick={() => handleLinkClick('/projects')}
+                          className="text-[11px] font-bold text-[#121212] hover:underline"
+                        >
+                          View All ↗
+                        </button>
+                      </div>
+
+                      <div className="space-y-1 max-h-[380px] overflow-y-auto pr-1">
+                        {MOCK_CORPORATE_PROJECTS.map((project) => {
+                          const isHovered = hoveredProject.id === project.id;
+                          return (
+                            <button
+                              key={project.id}
+                              onMouseEnter={() => setHoveredProject(project)}
+                              onClick={() => handleLinkClick(`/projects/${project.slug}`)}
+                              className={`w-full text-left p-2.5 rounded-xl transition-all flex items-center justify-between group cursor-pointer ${
+                                isHovered
+                                  ? 'bg-neutral-100/90 text-[#121212] shadow-sm'
+                                  : 'hover:bg-neutral-50 text-[#121212]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <div
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 transition-colors ${
+                                    isHovered
+                                      ? 'bg-[#121212] text-white'
+                                      : 'bg-neutral-100 text-[#717171] group-hover:bg-neutral-200'
+                                  }`}
+                                >
+                                  {getIndustryIcon(project.industry)}
+                                </div>
+                                <div>
+                                  <span className="text-xs font-bold block leading-snug line-clamp-1">
+                                    {project.name}
+                                  </span>
+                                  <span className="text-[10px] text-[#717171] block leading-tight">
+                                    {project.category}
+                                  </span>
+                                </div>
+                              </div>
+                              <ArrowUpRight
+                                className={`w-3.5 h-3.5 text-neutral-400 shrink-0 transition-transform ${
+                                  isHovered
+                                    ? 'text-[#121212] translate-x-0.5 -translate-y-0.5'
+                                    : 'opacity-0 group-hover:opacity-100'
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-[#717171]">
+                      <span>Spanning 6 National Industries</span>
+                      <span className="font-semibold text-[#121212]">ISO 9001:2015 Compliant</span>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Dynamic Project Preview Card */}
+                  <div className="col-span-5 bg-neutral-50 rounded-2xl p-4 flex flex-col justify-between border border-neutral-200/60">
+                    <div className="space-y-3">
+                      <div className="h-40 rounded-xl overflow-hidden relative shadow-sm">
+                        <ImageWithFallback
+                          src={hoveredProject.image}
+                          alt={hoveredProject.name}
+                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                        />
+                        <div className="absolute top-2.5 left-2.5">
+                          <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[10px] font-bold text-[#121212] shadow-sm">
+                            {hoveredProject.industry}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-extrabold text-[#121212] leading-snug">
+                          {hoveredProject.name}
+                        </h4>
+                        <p className="text-[11px] text-[#717171] mt-1 leading-relaxed line-clamp-3">
+                          {hoveredProject.shortDescription}
+                        </p>
+                      </div>
+
+                      <div className="text-[10px] text-neutral-500 flex items-center justify-between pt-1 border-t border-neutral-200/60">
+                        <span>{hoveredProject.location.split(',')[0]}</span>
+                        <span className="font-semibold text-emerald-800">{hoveredProject.status.split('/')[0]}</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handleLinkClick(`/projects/${hoveredProject.slug}`)}
+                      className="mt-3 w-full py-2.5 px-4 rounded-full bg-[#121212] hover:bg-black/85 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                    >
+                      <span>Explore Project Detail</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => handleLinkClick('/properties')}
+              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath.startsWith('/properties') || currentPath.startsWith('/property/')
+                  ? 'text-[#121212] font-bold'
+                  : ''
+              }`}
+            >
+              Properties
+            </button>
+
+            <button
+              onClick={() => handleLinkClick('/book-meeting')}
+              className={`flex items-center gap-1.5 transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath === '/book-meeting' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              <CalendarCheck className="w-4 h-4 text-[#121212]" />
+              <span>Book a Meeting</span>
+            </button>
+
+            <button
+              onClick={() => handleLinkClick('/contact')}
+              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath === '/contact' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              Contact Us
+            </button>
           </nav>
 
           <div className="flex items-center gap-3">
             {/* User Log In / Profile Button */}
             <button
               onClick={onOpenAuth}
-              className="px-5 py-2 text-sm font-semibold text-[#121212] bg-white border border-[#121212]/20 hover:border-[#121212] rounded-full transition-all duration-200 cursor-pointer flex items-center gap-2"
+              className="px-4 py-2 text-xs font-semibold text-[#121212] bg-white border border-[#121212]/20 hover:border-[#121212] rounded-full transition-all duration-200 cursor-pointer flex items-center gap-1.5"
             >
-              <User className="w-4 h-4 text-[#717171]" />
+              <User className="w-3.5 h-3.5 text-[#717171]" />
               <span>{user ? user.name.split(' ')[0] : 'Log In'}</span>
             </button>
 
-            {/* Contact Us Primary Button */}
+            {/* Book a Meeting Primary CTA */}
             <button
-              onClick={() => handleLinkClick('/contact')}
-              className="px-6 py-2.5 text-sm font-semibold text-white bg-[#121212] hover:bg-black/85 rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow"
+              onClick={() => handleLinkClick('/book-meeting')}
+              className="px-5 py-2.5 text-xs font-bold text-white bg-[#121212] hover:bg-black/85 rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow flex items-center gap-1.5"
             >
-              Contact Us
+              <span>Book a Meeting</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -100,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Hamburger Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-[#121212] hover:bg-neutral-100 rounded-full cursor-pointer focus:outline-none"
+          className="lg:hidden p-2 text-[#121212] hover:bg-neutral-100 rounded-full cursor-pointer focus:outline-none"
           aria-label="Toggle navigation menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -109,27 +334,88 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-neutral-100 bg-white px-6 py-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex flex-col gap-4 text-base font-medium text-[#717171]">
+        <div className="lg:hidden border-t border-neutral-100 bg-white px-6 py-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200 max-h-[85vh] overflow-y-auto">
+          <div className="flex flex-col gap-3 text-base font-semibold text-[#717171]">
             <button
               onClick={() => handleLinkClick('/')}
               className={`text-left py-2 hover:text-[#121212] ${
-                currentPath === '/' ? 'text-[#121212] font-semibold' : ''
+                currentPath === '/' ? 'text-[#121212] font-bold' : ''
               }`}
             >
               Home
             </button>
-            {navLinks.map((link) => (
+
+            <button
+              onClick={() => handleLinkClick('/about')}
+              className={`text-left py-2 hover:text-[#121212] ${
+                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              About Us
+            </button>
+
+            {/* Mobile Expandable Accordion for Projects */}
+            <div className="border-y border-neutral-100 py-2">
               <button
-                key={link.path}
-                onClick={() => handleLinkClick(link.path)}
-                className={`text-left py-2 hover:text-[#121212] ${
-                  currentPath === link.path ? 'text-[#121212] font-semibold' : ''
-                }`}
+                onClick={() => setMobileProjectsOpen(!mobileProjectsOpen)}
+                className="w-full flex items-center justify-between text-left py-1 text-[#121212] font-semibold"
               >
-                {link.label}
+                <span>Projects ({MOCK_CORPORATE_PROJECTS.length})</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileProjectsOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
-            ))}
+
+              {mobileProjectsOpen && (
+                <div className="pl-3 pt-2 space-y-2 border-l-2 border-neutral-200 mt-2">
+                  <button
+                    onClick={() => handleLinkClick('/projects')}
+                    className="text-left text-xs font-bold text-[#121212] py-1 block underline"
+                  >
+                    View All Projects Directory →
+                  </button>
+                  {MOCK_CORPORATE_PROJECTS.map((proj) => (
+                    <button
+                      key={proj.id}
+                      onClick={() => handleLinkClick(`/projects/${proj.slug}`)}
+                      className="text-left text-xs text-[#717171] hover:text-[#121212] py-1.5 block w-full truncate"
+                    >
+                      {proj.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => handleLinkClick('/properties')}
+              className={`text-left py-2 hover:text-[#121212] ${
+                currentPath.startsWith('/properties') ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              Properties
+            </button>
+
+            <button
+              onClick={() => handleLinkClick('/book-meeting')}
+              className={`text-left py-2 hover:text-[#121212] flex items-center gap-2 ${
+                currentPath === '/book-meeting' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              <CalendarCheck className="w-4 h-4 text-[#121212]" />
+              <span>Book a Meeting</span>
+            </button>
+
+            <button
+              onClick={() => handleLinkClick('/contact')}
+              className={`text-left py-2 hover:text-[#121212] ${
+                currentPath === '/contact' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              Contact Us
+            </button>
 
             <div className="pt-4 border-t border-neutral-100 flex flex-col gap-3">
               <button
@@ -137,15 +423,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenAuth();
                 }}
-                className="w-full py-2.5 text-sm font-semibold text-center text-[#121212] border border-[#121212] rounded-full"
+                className="w-full py-2.5 text-xs font-bold text-center text-[#121212] border border-[#121212] rounded-full"
               >
                 {user ? `Account (${user.name})` : 'Log In'}
               </button>
               <button
-                onClick={() => handleLinkClick('/contact')}
-                className="w-full py-3 text-sm font-semibold text-center text-white bg-[#121212] rounded-full"
+                onClick={() => handleLinkClick('/book-meeting')}
+                className="w-full py-3 text-xs font-bold text-center text-white bg-[#121212] rounded-full shadow-sm"
               >
-                Contact Us
+                Book a Meeting
               </button>
             </div>
           </div>

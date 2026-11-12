@@ -98,3 +98,36 @@ export interface ConfirmedReservation extends BookingDetails {
   guestEmail: string;
   guestPhone: string;
 }
+
+export interface CorporateProject {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  industry: 'Real Estate' | 'Construction' | 'Manufacturing' | 'Agriculture' | 'Industrial' | 'Technology';
+  shortDescription: string;
+  fullDescription: string;
+  image: string;
+  gallery: string[];
+  location: string;
+  status: string;
+  highlights: string[];
+  specifications: { label: string; value: string }[];
+  relatedProjectSlugs: string[];
+}
+
+export interface MeetingBooking {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  companyName?: string;
+  department: string;
+  subject: string;
+  preferredDate: string;
+  preferredTime: string;
+  message?: string;
+  createdAt: string;
+  status: 'Confirmed' | 'Pending';
+}
+

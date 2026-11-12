@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, MessageCircle, Send, CheckCircle2, Clock } from 'lucide-react';
-import { SRC_COMPANY_INFO } from '../data/mockData';
+import { Mail, Phone, MapPin, MessageCircle, Send, CheckCircle2, Clock, Building2 } from 'lucide-react';
+import { SRS_COMPANY_INFO } from '../data/mockData';
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
@@ -10,10 +10,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState('Property Acquisition Inquiry');
+  const [division, setDivision] = useState('General Corporate Affairs');
+  const [subject, setSubject] = useState('Commercial Partnership Inquiry');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const divisions = [
+    'General Corporate Affairs',
+    'Real Estate & Karakoram Residencies',
+    'Construction & Civil Engineering',
+    'Pipe Factory & Wholesale Extrusion',
+    'SRS Farm Center & Agribusiness',
+    'Crusher Plant & Industrial Aggregates',
+    'Harmayun Z Optimum Solution BPO',
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,10 +56,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             Get In Touch
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#121212] mt-1">
-            Let's discuss your next mountain property
+            Connect with SRS Co. Private Limited
           </h1>
-          <p className="text-sm text-[#717171] mt-2 max-w-xl">
-            Our advisory desk in Skardu is available 7 days a week to organize private on-site viewings, answer development queries, and handle escrow reservations.
+          <p className="text-sm text-[#717171] mt-2 max-w-2xl leading-relaxed">
+            Our corporate liaison offices in Islamabad, Rawalpindi, and Skardu are available to assist with institutional contracting, wholesale procurement, property reservations, or agricultural supply.
           </p>
         </div>
 
@@ -57,15 +68,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
           {/* Left Column: Contact Details & Direct Channels */}
           <div className="lg:col-span-5 space-y-6">
             <div className="p-8 rounded-[28px] bg-neutral-50 border border-neutral-200/80 space-y-6">
-              <h3 className="text-xl font-bold text-[#121212]">SRC Headquarters</h3>
+              <h3 className="text-xl font-bold text-[#121212]">Corporate Headquarters</h3>
 
               <div className="space-y-4 text-xs">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-[#121212] block">Main Office</span>
+                    <span className="font-bold text-[#121212] block">Principal Office</span>
                     <span className="text-[#717171] leading-relaxed">
-                      {SRC_COMPANY_INFO.address}
+                      {SRS_COMPANY_INFO.address}
                     </span>
                   </div>
                 </div>
@@ -73,12 +84,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <div className="flex items-start gap-3">
                   <Phone className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-[#121212] block">Direct Telephone</span>
+                    <span className="font-bold text-[#121212] block">Direct Board Line</span>
                     <a
-                      href={`tel:${SRC_COMPANY_INFO.phone}`}
+                      href={`tel:${SRS_COMPANY_INFO.phone}`}
                       className="text-[#717171] hover:text-[#121212]"
                     >
-                      {SRC_COMPANY_INFO.phone}
+                      {SRS_COMPANY_INFO.phone}
                     </a>
                   </div>
                 </div>
@@ -86,12 +97,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <div className="flex items-start gap-3">
                   <Mail className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-[#121212] block">Email Concierge</span>
+                    <span className="font-bold text-[#121212] block">Executive Secretariat</span>
                     <a
-                      href={`mailto:${SRC_COMPANY_INFO.email}`}
+                      href={`mailto:${SRS_COMPANY_INFO.email}`}
                       className="text-[#717171] hover:text-[#121212]"
                     >
-                      {SRC_COMPANY_INFO.email}
+                      {SRS_COMPANY_INFO.email}
                     </a>
                   </div>
                 </div>
@@ -99,9 +110,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <div className="flex items-start gap-3">
                   <Clock className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-[#121212] block">Operating Hours</span>
+                    <span className="font-bold text-[#121212] block">Business Hours</span>
                     <span className="text-[#717171]">
-                      Monday – Sunday: 9:00 AM – 7:00 PM (PKT)
+                      Monday – Saturday: 9:00 AM – 6:30 PM (PKT)
                     </span>
                   </div>
                 </div>
@@ -109,7 +120,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
               {/* Direct WhatsApp Pill Card */}
               <a
-                href={`https://wa.me/${SRC_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${SRS_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="p-4 rounded-2xl bg-[#CBCEED]/40 border border-[#CBCEED] flex items-center justify-between text-[#121212] hover:bg-[#CBCEED]/60 transition-colors group block"
@@ -117,9 +128,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <div className="flex items-center gap-3">
                   <MessageCircle className="w-5 h-5 text-emerald-600" />
                   <div>
-                    <span className="text-xs font-bold block">Instant WhatsApp Concierge</span>
+                    <span className="text-xs font-bold block">Instant Executive WhatsApp Desk</span>
                     <span className="text-[11px] text-neutral-600">
-                      Chat directly with a Skardu property advisor
+                      Direct messaging for tenders, procurement & visits
                     </span>
                   </div>
                 </div>
@@ -127,23 +138,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
               </a>
             </div>
 
-            {/* Skardu Valley Location Map Widget */}
-            <div className="rounded-[28px] overflow-hidden border border-neutral-200/80 bg-neutral-100 p-6 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-[#121212]">
-                <span>Skardu Airport / Shangrila Sector</span>
-                <span className="text-neutral-500 font-normal">35.2971° N, 75.6333° E</span>
-              </div>
-              <div className="h-48 rounded-2xl overflow-hidden relative shadow-inner">
-                {/* Embedded clean interactive map canvas */}
-                <iframe
-                  title="SRC Skardu Location Map"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=75.55%2C35.25%2C75.70%2C35.35&amp;layer=mapnik&amp;marker=35.2971%2C75.6333"
-                  className="w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-300"
-                />
-              </div>
-              <p className="text-[11px] text-neutral-500 text-center">
-                Private airport helicopter transfers arranged directly to SRC residential complexes.
+            {/* Book a Meeting CTA Card */}
+            <div className="p-6 rounded-[28px] border border-neutral-200/90 bg-neutral-50/70 space-y-3">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#717171] block">
+                Formal In-Person / Virtual Consultation
+              </span>
+              <h4 className="text-base font-bold text-[#121212]">
+                Need a Structured Corporate Meeting?
+              </h4>
+              <p className="text-xs text-[#717171] leading-relaxed">
+                Choose your specific division and pick a confirmed time slot with our directors on our meeting scheduler.
               </p>
+              <button
+                onClick={() => onNavigate('/book-meeting')}
+                className="w-full py-3 rounded-full bg-[#121212] hover:bg-black/85 text-white text-xs font-bold transition-all cursor-pointer"
+              >
+                Open Meeting Scheduler →
+              </button>
             </div>
           </div>
 
@@ -152,15 +163,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {isSuccess ? (
               <div className="py-12 text-center space-y-4 animate-in fade-in">
                 <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
-                <h3 className="text-2xl font-bold text-[#121212]">Message Successfully Received</h3>
+                <h3 className="text-2xl font-bold text-[#121212]">Inquiry Successfully Transmitted</h3>
                 <p className="text-sm text-[#717171] max-w-md mx-auto">
-                  Thank you for contacting SRC Real Estate. Our executive concierge will review your inquiry and connect with you within 3 business hours.
+                  Thank you for contacting SRS Co. Private Limited. Our division liaison desk will review your requirements and reach out within 4 business hours.
                 </p>
                 <button
                   onClick={() => setIsSuccess(false)}
                   className="mt-4 px-8 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85"
                 >
-                  Send Another Inquiry
+                  Submit Another Inquiry
                 </button>
               </div>
             ) : (
@@ -212,30 +223,44 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
                   <div>
                     <label className="block text-xs font-bold text-[#121212] mb-1.5">
-                      Inquiry Subject
+                      Relevant Business Division *
                     </label>
                     <select
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
+                      value={division}
+                      onChange={(e) => setDivision(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-[#121212] bg-white cursor-pointer"
                     >
-                      <option value="Property Acquisition Inquiry">Property Acquisition Inquiry</option>
-                      <option value="Holiday Residence Reservation">Holiday Residence Reservation</option>
-                      <option value="Private Site Tour Booking">Private Site Tour Booking</option>
-                      <option value="Architectural & Land Partnership">Architectural & Land Partnership</option>
-                      <option value="General Question">General Question</option>
+                      {divisions.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1.5">
-                    Your Message *
+                    Subject *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. RFQ for HDPE pipes / Civil tender inquiry / Off-plan booking"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-[#121212]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#121212] mb-1.5">
+                    Your Message / Detailed Specifications *
                   </label>
                   <textarea
                     required
                     rows={5}
-                    placeholder="Tell us about the property specifications, preferred dates, or unit requirements..."
+                    placeholder="Provide details regarding project location, required quantities, delivery timelines, or partnership structure..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-[#121212]"
@@ -248,7 +273,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   className="w-full py-4 rounded-full bg-[#121212] hover:bg-black/85 disabled:opacity-75 text-white text-xs font-extrabold uppercase tracking-wider transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{isSubmitting ? 'Transmitting Message...' : 'Submit Inquiry'}</span>
+                  <span>{isSubmitting ? 'Transmitting to Division...' : 'Submit Corporate Enquiry'}</span>
                 </button>
               </form>
             )}
