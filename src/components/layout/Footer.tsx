@@ -65,22 +65,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) =>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('/about')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
-                >
-                  About Us
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('/projects')}
-                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
-                >
-                  Our Business Divisions
-                </button>
-              </li>
-              <li>
-                <button
                   onClick={() => onNavigate('/projects')}
                   className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
@@ -89,18 +73,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) =>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('/properties')}
+                  onClick={() => onNavigate('/about')}
                   className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
-                  Properties & Residencies
+                  About Us
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
-                  className="hover:text-[#121212] font-semibold text-[#121212] transition-colors cursor-pointer text-left"
+                  onClick={() => onNavigate('/properties')}
+                  className="hover:text-[#121212] transition-colors cursor-pointer text-left"
                 >
-                  Book a Call
+                  Properties
                 </button>
               </li>
               <li>

@@ -39,33 +39,37 @@ export const HomePage: React.FC<HomePageProps> = ({
   onSelectProject,
   onOpenBookCall,
 }) => {
-  // Hero Multi-Slide State
+  // Hero & Residentials Slider States (4-second auto-play)
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [currentResidentialIndex, setCurrentResidentialIndex] = useState(0);
   const [savedFavorites, setSavedFavorites] = useState<string[]>([]);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
   const currentSlide = HERO_SLIDES[currentSlideIndex];
-  const featuredProperty = MOCK_PROPERTIES[0]; // 786 SW 123th Ave / Karakoram Skardu
-  const featuredResidential = MOCK_PROPERTIES[1]; // Green Valley Residential
-  const upcomingList = MOCK_PROPERTIES.slice(2, 6);
+  const featuredResidential = MOCK_PROPERTIES[currentResidentialIndex % MOCK_PROPERTIES.length];
+  const upcomingList = MOCK_PROPERTIES.slice(0, 4);
 
-  // Auto-play hero slider
+  // Auto-play Hero slider every 4 seconds (satisfies 3-5s requirement)
   useEffect(() => {
-    if (!isAutoPlaying) return;
     const interval = setInterval(() => {
       setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
+    }, 4000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, []);
+
+  // Auto-play Residentials slider every 4 seconds (satisfies 3-5s requirement)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentResidentialIndex((prev) => (prev + 1) % MOCK_PROPERTIES.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handlePrevSlide = () => {
-    setIsAutoPlaying(false);
     setCurrentSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
   };
 
   const handleNextSlide = () => {
-    setIsAutoPlaying(false);
     setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
   };
 
@@ -82,11 +86,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         {/* 1. HERO SECTION: MULTI-SLIDE CAROUSEL & CORPORATE IDENTITY */}
         {/* ========================================================= */}
-        <section
-          onMouseEnter={() => setIsAutoPlaying(false)}
-          onMouseLeave={() => setIsAutoPlaying(true)}
-          className="relative w-full rounded-[32px] overflow-hidden min-h-[640px] lg:min-h-[760px] flex flex-col justify-between p-6 sm:p-10 lg:p-12 shadow-sm border border-neutral-100"
-        >
+        <section className="relative w-full rounded-[32px] overflow-hidden min-h-[640px] lg:min-h-[760px] flex flex-col justify-between p-6 sm:p-10 lg:p-12 shadow-sm border border-neutral-100">
           {/* Active Background Slide Image with Fade Animation */}
           <div className="absolute inset-0 z-0">
             <ImageWithFallback
@@ -222,10 +222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {HERO_SLIDES.map((slide, idx) => (
                 <button
                   key={slide.id}
-                  onClick={() => {
-                    setIsAutoPlaying(false);
-                    setCurrentSlideIndex(idx);
-                  }}
+                  onClick={() => setCurrentSlideIndex(idx)}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     currentSlideIndex === idx
                       ? 'w-10 bg-white'
@@ -239,40 +236,70 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* ========================================================= */}
-        {/* 2. SECTION 1: ABOUT SRS CO. PRIVATE LIMITED               */}
+        {/* 2. SECTION 1: CORPORATE PROJECTS & BUSINESS DIVISIONS     */}
         {/* ========================================================= */}
-        <section className="space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 space-y-3">
+        <section className="space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-                Corporate Mandate
+                Industry Leadership & Ventures
               </span>
-              <h2 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#121212] leading-[1.05]">
-                Quality
-                <br />
-                Integrity
-                <br />
-                Diversified Growth
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#121212] tracking-tight mt-1">
+                Corporate Projects & Divisions
               </h2>
             </div>
-            <div className="lg:col-span-6 space-y-6 pt-2">
-              <p className="text-base sm:text-lg leading-relaxed text-[#717171]">
-                SRS Co. Private Limited is an established corporate group operating across vital sectors of Pakistan's economy. From executing high-rise civil construction and pioneering heavy industrial pipe extrusion, to modernizing commercial agriculture and delivering high-altitude luxury hospitality in Skardu, we build long-term value for clients, communities, and institutional partners.
-              </p>
-              <div>
-                <button
-                  onClick={() => onNavigate('/about')}
-                  className="px-8 py-3.5 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 transition-all cursor-pointer inline-flex items-center gap-2"
-                >
-                  <span>Discover Our History & Governance</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+            <p className="text-xs text-[#717171] max-w-md sm:text-right">
+              SRS Co. Private Limited operates specialized, legally incorporated operational entities delivering end-to-end industrial capability across Pakistan.
+            </p>
           </div>
 
-          {/* 4 Cards Gallery */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* 6 Business Divisions Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {BUSINESS_DIVISIONS.map((div) => (
+              <div
+                key={div.id}
+                onClick={() => onNavigate(div.link)}
+                className="group p-6 rounded-[28px] border border-neutral-200/80 bg-white hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-6"
+              >
+                <div className="space-y-4">
+                  <div className="h-52 rounded-2xl overflow-hidden relative shadow-sm">
+                    <ImageWithFallback
+                      src={div.image}
+                      alt={div.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3">
+                      <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[10px] font-bold text-[#121212]">
+                        {div.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-bold text-[#121212] leading-snug">
+                      {div.title}
+                    </h3>
+                    <p className="text-xs text-[#717171] mt-2 leading-relaxed">
+                      {div.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-neutral-100 flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#121212]">
+                    {div.projectCount}
+                  </span>
+                  <span className="text-xs font-bold text-[#121212] group-hover:underline flex items-center gap-1">
+                    <span>Explore Division</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 4 Signature Projects Feature Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
             <div
               onClick={() => onSelectProject('construction')}
               className="group relative h-80 rounded-[24px] overflow-hidden cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
@@ -361,65 +388,36 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
 
         {/* ========================================================= */}
-        {/* 3. SECTION 2: OUR 6 BUSINESS DIVISIONS                   */}
+        {/* 3. SECTION 2: ABOUT US (ABOUT SRS CO. PRIVATE LIMITED)    */}
         {/* ========================================================= */}
-        <section className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
+        <section className="space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-6 space-y-3">
               <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-                Industry Leadership
+                Corporate Mandate
               </span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#121212] tracking-tight mt-1">
-                Our Business Divisions
+              <h2 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#121212] leading-[1.05]">
+                Quality
+                <br />
+                Integrity
+                <br />
+                Diversified Growth
               </h2>
             </div>
-            <p className="text-xs text-[#717171] max-w-md sm:text-right">
-              SRS operates specialized, legally incorporated operational entities delivering end-to-end industrial capability.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BUSINESS_DIVISIONS.map((div) => (
-              <div
-                key={div.id}
-                onClick={() => onNavigate(div.link)}
-                className="group p-6 rounded-[28px] border border-neutral-200/80 bg-white hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-4">
-                  <div className="h-52 rounded-2xl overflow-hidden relative shadow-sm">
-                    <ImageWithFallback
-                      src={div.image}
-                      alt={div.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3">
-                      <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[10px] font-bold text-[#121212]">
-                        {div.category}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-bold text-[#121212] leading-snug">
-                      {div.title}
-                    </h3>
-                    <p className="text-xs text-[#717171] mt-2 leading-relaxed">
-                      {div.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-100 flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#121212]">
-                    {div.projectCount}
-                  </span>
-                  <span className="text-xs font-bold text-[#121212] group-hover:underline flex items-center gap-1">
-                    <span>Explore Division</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+            <div className="lg:col-span-6 space-y-6 pt-2">
+              <p className="text-base sm:text-lg leading-relaxed text-[#717171]">
+                SRS Co. Private Limited is an established corporate group operating across vital sectors of Pakistan's economy. From executing high-rise civil construction and pioneering heavy industrial pipe extrusion, to modernizing commercial agriculture and delivering high-altitude luxury hospitality in Skardu, we build long-term value for clients, communities, and institutional partners.
+              </p>
+              <div>
+                <button
+                  onClick={() => onNavigate('/about')}
+                  className="px-8 py-3.5 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 transition-all cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>Discover Our History & Governance</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
@@ -475,7 +473,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* 5. SECTION 4: REAL ESTATE & PROPERTIES (Preserved UI)     */}
         {/* ========================================================= */}
         <section className="space-y-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
                 Residential Landmarks
@@ -484,12 +482,43 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Available Residentials & Residencies
               </h2>
             </div>
-            <button
-              onClick={() => onNavigate('/properties')}
-              className="px-6 py-2.5 rounded-full border border-[#121212] text-xs font-bold hover:bg-neutral-50 transition-colors cursor-pointer"
-            >
-              Explore All Properties
-            </button>
+            <div className="flex items-center gap-4">
+              {/* Slider 1 / 4 Indicator and Controls */}
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold text-[#121212]">
+                  {currentResidentialIndex + 1} <span className="text-[#717171]">/ {MOCK_PROPERTIES.length}</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() =>
+                      setCurrentResidentialIndex(
+                        (prev) => (prev - 1 + MOCK_PROPERTIES.length) % MOCK_PROPERTIES.length
+                      )
+                    }
+                    className="w-8 h-8 rounded-full border border-neutral-300 hover:border-[#121212] flex items-center justify-center text-[#121212] transition-colors cursor-pointer"
+                    aria-label="Previous residential"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setCurrentResidentialIndex((prev) => (prev + 1) % MOCK_PROPERTIES.length)
+                    }
+                    className="w-8 h-8 rounded-full border border-neutral-300 hover:border-[#121212] flex items-center justify-center text-[#121212] transition-colors cursor-pointer"
+                    aria-label="Next residential"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => onNavigate('/properties')}
+                className="px-6 py-2.5 rounded-full border border-[#121212] text-xs font-bold hover:bg-neutral-50 transition-colors cursor-pointer"
+              >
+                Explore All
+              </button>
+            </div>
           </div>
 
           {/* Featured Landscape Card with Lavender Banner */}

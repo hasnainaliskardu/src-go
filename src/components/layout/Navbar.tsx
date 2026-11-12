@@ -20,9 +20,9 @@ import { UserProfile, CorporateProject } from '../../types';
 interface NavbarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
-  user: UserProfile | null;
-  onOpenAuth: () => void;
-  onOpenBookCall: (dept?: string) => void;
+  user?: UserProfile | null;
+  onOpenAuth?: () => void;
+  onOpenBookCall?: (dept?: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -48,7 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleBookCallClick = () => {
     setMobileMenuOpen(false);
     setProjectsDropdownOpen(false);
-    onOpenBookCall();
+    onOpenBookCall?.();
   };
 
   const handleMouseEnter = () => {
@@ -135,16 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Home
             </button>
 
-            <button
-              onClick={() => handleLinkClick('/about')}
-              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
-                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
-              }`}
-            >
-              About Us
-            </button>
-
-            {/* Interactive Mega Dropdown for Projects */}
+            {/* Interactive Mega Dropdown for Projects (Position 2 right after Home) */}
             <div
               className="relative"
               ref={dropdownRef}
@@ -177,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </span>
                         <button
                           onClick={() => handleLinkClick('/projects')}
-                          className="text-[11px] font-bold text-[#121212] hover:underline"
+                          className="text-[11px] font-bold text-[#121212] hover:underline cursor-pointer"
                         >
                           View All ↗
                         </button>
@@ -278,6 +269,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
+            {/* About Us (Position 3) */}
+            <button
+              onClick={() => handleLinkClick('/about')}
+              className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
+                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              About Us
+            </button>
+
+            {/* Properties (Position 4) */}
             <button
               onClick={() => handleLinkClick('/properties')}
               className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
@@ -289,15 +291,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Properties
             </button>
 
-            {/* Book a Call navigation link opens modal directly */}
-            <button
-              onClick={handleBookCallClick}
-              className="flex items-center gap-1.5 transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap text-[#717171]"
-            >
-              <CalendarCheck className="w-4 h-4 text-[#121212]" />
-              <span>Book a Call</span>
-            </button>
-
+            {/* Contact Us link */}
             <button
               onClick={() => handleLinkClick('/contact')}
               className={`transition-colors cursor-pointer hover:text-[#121212] whitespace-nowrap ${
@@ -308,27 +302,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            {/* Book a Call primary button replacing the Hasnain profile button directly, opens popup modal */}
+          {/* Right Header Action: Clean Contact Us Button (Matching Reference Screenshots without Profile/Login or Book a Call) */}
+          <div className="flex items-center">
             <button
-              onClick={handleBookCallClick}
-              className="px-5 py-2.5 text-xs font-bold text-white bg-[#121212] hover:bg-black/85 rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow flex items-center gap-2 group"
+              onClick={() => handleLinkClick('/contact')}
+              className="px-5 py-2.5 text-xs font-bold text-white bg-[#121212] hover:bg-black/85 rounded-full transition-all duration-200 cursor-pointer shadow-sm hover:shadow flex items-center gap-1.5"
             >
-              <CalendarCheck className="w-3.5 h-3.5 text-[#CBCEED]" />
-              <span>Book a Call</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white transition-colors" />
+              <span>Contact Us</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
-
-            {/* Subtle Account / Bookings access if user has reservations */}
-            {user && (
-              <button
-                onClick={onOpenAuth}
-                className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200/80 flex items-center justify-center text-[#121212] text-xs font-bold transition-all cursor-pointer"
-                title={`Account: ${user.name}`}
-              >
-                <User className="w-3.5 h-3.5 text-[#717171]" />
-              </button>
-            )}
           </div>
         </div>
 
@@ -355,16 +337,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Home
             </button>
 
-            <button
-              onClick={() => handleLinkClick('/about')}
-              className={`text-left py-2 hover:text-[#121212] ${
-                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
-              }`}
-            >
-              About Us
-            </button>
-
-            {/* Mobile Expandable Accordion for Projects */}
+            {/* Mobile Expandable Accordion for Projects (Position 2) */}
             <div className="border-y border-neutral-100 py-2">
               <button
                 onClick={() => setMobileProjectsOpen(!mobileProjectsOpen)}
@@ -399,6 +372,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
+            {/* About Us (Position 3) */}
+            <button
+              onClick={() => handleLinkClick('/about')}
+              className={`text-left py-2 hover:text-[#121212] ${
+                currentPath === '/about' ? 'text-[#121212] font-bold' : ''
+              }`}
+            >
+              About Us
+            </button>
+
+            {/* Properties (Position 4) */}
             <button
               onClick={() => handleLinkClick('/properties')}
               className={`text-left py-2 hover:text-[#121212] ${
@@ -408,14 +392,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Properties
             </button>
 
-            <button
-              onClick={handleBookCallClick}
-              className="text-left py-2 hover:text-[#121212] flex items-center gap-2 cursor-pointer"
-            >
-              <CalendarCheck className="w-4 h-4 text-[#121212]" />
-              <span>Book a Call</span>
-            </button>
-
+            {/* Contact Us (Position 5) */}
             <button
               onClick={() => handleLinkClick('/contact')}
               className={`text-left py-2 hover:text-[#121212] ${
@@ -427,23 +404,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="pt-4 border-t border-neutral-100 flex flex-col gap-3">
               <button
-                onClick={handleBookCallClick}
-                className="w-full py-3 text-xs font-bold text-center text-white bg-[#121212] rounded-full shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                onClick={() => handleLinkClick('/contact')}
+                className="w-full py-3 text-xs font-bold text-center text-white bg-[#121212] rounded-full shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <CalendarCheck className="w-4 h-4 text-[#CBCEED]" />
-                <span>Book a Call</span>
+                <span>Contact Us</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
-              {user && (
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenAuth();
-                  }}
-                  className="w-full py-2.5 text-xs font-bold text-center text-[#121212] border border-[#121212] rounded-full cursor-pointer"
-                >
-                  Account ({user.name})
-                </button>
-              )}
             </div>
           </div>
         </div>
