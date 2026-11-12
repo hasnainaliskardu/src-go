@@ -29,7 +29,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <section className="relative w-full rounded-[28px] overflow-hidden min-h-[500px] flex flex-col justify-end p-8 sm:p-12 shadow-sm">
           <div className="absolute inset-0 z-0">
             <ImageWithFallback
-              src="/src/assets/images/architecture_mountain_terrace_1794461397688.jpg"
+              src="/assets/images/architecture_mountain_terrace_1794461397688.jpg"
               alt="SRC Mountain Heritage"
               className="w-full h-full object-cover"
             />

@@ -13,6 +13,11 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
 }) => {
   const [error, setError] = useState(false);
 
+  // Normalize path: in production (Vercel), assets in public/ are served from /assets/
+  const resolvedSrc = src?.startsWith('/src/assets/')
+    ? src.replace('/src/assets/', '/assets/')
+    : src;
+
   if (error || !src) {
     return (
       <div
@@ -26,7 +31,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setError(true)}

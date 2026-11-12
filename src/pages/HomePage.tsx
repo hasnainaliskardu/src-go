@@ -35,7 +35,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
           {/* Hero Background Image */}
           <div className="absolute inset-0 z-0">
             <ImageWithFallback
-              src="/src/assets/images/hero_modern_architecture_1794461372619.jpg"
+              src="/assets/images/hero_modern_architecture_1794461372619.jpg"
               alt="SRC Luxury Architecture Skardu"
               className="w-full h-full object-cover"
             />
@@ -54,7 +54,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
               >
                 <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
                   <ImageWithFallback
-                    src="/src/assets/images/architecture_mountain_terrace_1794461397688.jpg"
+                    src="/assets/images/architecture_mountain_terrace_1794461397688.jpg"
                     alt={heroProperty.name}
                     className="w-full h-full object-cover"
                   />
@@ -90,7 +90,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
                 className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg border-2 border-white/80 cursor-pointer hover:scale-105 transition-transform hidden sm:block"
               >
                 <ImageWithFallback
-                  src="/src/assets/images/architecture_green_valley_1794461373979.jpg"
+                  src="/assets/images/architecture_green_valley_1794461373979.jpg"
                   alt="SRC Project"
                   className="w-full h-full object-cover"
                 />
@@ -102,7 +102,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
                 className="w-16 h-16 rounded-2xl overflow-hidden shadow-lg border-2 border-white/80 cursor-pointer hover:scale-105 transition-transform hidden md:block"
               >
                 <ImageWithFallback
-                  src="/src/assets/images/interior_luxury_living_1794461372943.jpg"
+                  src="/assets/images/interior_luxury_living_1794461372943.jpg"
                   alt="SRC Living"
                   className="w-full h-full object-cover"
                 />
@@ -203,7 +203,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
               className="group relative h-80 rounded-[24px] overflow-hidden cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
             >
               <ImageWithFallback
-                src="/src/assets/images/architecture_mountain_terrace_1794461397688.jpg"
+                src="/assets/images/architecture_mountain_terrace_1794461397688.jpg"
                 alt="Riviera Residential"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
@@ -226,7 +226,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
               className="group relative h-80 rounded-[24px] overflow-hidden cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
             >
               <ImageWithFallback
-                src="/src/assets/images/architecture_green_valley_1794461373979.jpg"
+                src="/assets/images/architecture_green_valley_1794461373979.jpg"
                 alt="Norwood Estate"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
@@ -269,7 +269,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
               className="group relative h-80 rounded-[24px] overflow-hidden cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
             >
               <ImageWithFallback
-                src="/src/assets/images/hero_modern_architecture_1794461372619.jpg"
+                src="/assets/images/hero_modern_architecture_1794461372619.jpg"
                 alt="Sunny Island Residential"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
@@ -350,14 +350,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
             <div className="lg:col-span-4 space-y-4">
               <div className="h-44 rounded-2xl overflow-hidden shadow-md">
                 <ImageWithFallback
-                  src="/src/assets/images/architecture_mountain_terrace_1794461397688.jpg"
+                  src="/assets/images/architecture_mountain_terrace_1794461397688.jpg"
                   alt="SRC Architecture Advantage"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="h-44 rounded-2xl overflow-hidden shadow-md">
                 <ImageWithFallback
-                  src="/src/assets/images/architecture_green_valley_1794461373979.jpg"
+                  src="/assets/images/architecture_green_valley_1794461373979.jpg"
                   alt="SRC Architecture Advantage"
                   className="w-full h-full object-cover"
                 />
@@ -582,7 +582,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onSelectProperty
             </div>
             <div className="rounded-2xl overflow-hidden aspect-video relative">
               <ImageWithFallback
-                src="/src/assets/images/hero_modern_architecture_1794461372619.jpg"
+                src="/assets/images/hero_modern_architecture_1794461372619.jpg"
                 alt="Video Progress Tour"
                 className="w-full h-full object-cover"
               />

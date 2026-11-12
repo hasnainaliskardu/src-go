@@ -23,7 +23,7 @@ export const MOCK_AGENTS: Agent[] = [
     experienceYears: 14,
     phone: '+92 300 5541890',
     email: 'albert.flores@src-properties.com',
-    image: '/src/assets/images/agent_portrait_male_senior_1794461395313.jpg',
+    image: '/assets/images/agent_portrait_male_senior_1794461395313.jpg',
     bio: 'Specializing in high-altitude luxury architecture and premium residential acquisitions across Skardu and the Shigar Valley.',
     activeListings: 18,
     languages: ['English', 'Urdu', 'Balti'],
@@ -35,7 +35,7 @@ export const MOCK_AGENTS: Agent[] = [
     experienceYears: 10,
     phone: '+92 312 9942180',
     email: 'ronald.richards@src-properties.com',
-    image: '/src/assets/images/agent_portrait_young_pro_1794461396092.jpg',
+    image: '/assets/images/agent_portrait_young_pro_1794461396092.jpg',
     bio: 'Dedicated to helping domestic and international buyers secure scenic luxury residences and income-generating holiday apartments in GB.',
     activeListings: 24,
     languages: ['English', 'Urdu', 'Punjabi'],
@@ -47,7 +47,7 @@ export const MOCK_AGENTS: Agent[] = [
     experienceYears: 12,
     phone: '+92 333 4872910',
     email: 'kathryn.murphy@src-properties.com',
-    image: '/src/assets/images/agent_portrait_executive_1794461373872.jpg',
+    image: '/assets/images/agent_portrait_executive_1794461373872.jpg',
     bio: 'Expert in alpine bioclimatic design, bespoke Scandinavian-Karakoram interior architecture, and sustainable building technologies.',
     activeListings: 15,
     languages: ['English', 'French', 'Urdu'],
@@ -59,7 +59,7 @@ export const MOCK_AGENTS: Agent[] = [
     experienceYears: 8,
     phone: '+92 345 7710294',
     email: 'zainab.batool@src-properties.com',
-    image: '/src/assets/images/agent_portrait_executive_1794461373872.jpg',
+    image: '/assets/images/agent_portrait_executive_1794461373872.jpg',
     bio: 'Ensuring seamless escrow closures, deed transfers, and five-star guest stay experiences for SRC property owners.',
     activeListings: 21,
     languages: ['English', 'Balti', 'Urdu'],
@@ -101,11 +101,11 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.6333,
     },
     images: [
-      '/src/assets/images/hero_modern_architecture_1794461372619.jpg',
-      '/src/assets/images/interior_luxury_living_1794461372943.jpg',
-      '/src/assets/images/interior_bedroom_suite_1794461397484.jpg',
-      '/src/assets/images/architecture_mountain_terrace_1794461397688.jpg',
-      '/src/assets/images/architecture_green_valley_1794461373979.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+      '/assets/images/architecture_green_valley_1794461373979.jpg',
     ],
     units: [
       {
@@ -187,10 +187,10 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.5892,
     },
     images: [
-      '/src/assets/images/architecture_green_valley_1794461373979.jpg',
-      '/src/assets/images/interior_luxury_living_1794461372943.jpg',
-      '/src/assets/images/interior_bedroom_suite_1794461397484.jpg',
-      '/src/assets/images/hero_modern_architecture_1794461372619.jpg',
+      '/assets/images/architecture_green_valley_1794461373979.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
     ],
     units: [
       {
@@ -257,9 +257,9 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.688,
     },
     images: [
-      '/src/assets/images/architecture_mountain_terrace_1794461397688.jpg',
-      '/src/assets/images/interior_luxury_living_1794461372943.jpg',
-      '/src/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
     ],
     units: [
       {
@@ -309,9 +309,9 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.565,
     },
     images: [
-      '/src/assets/images/hero_modern_architecture_1794461372619.jpg',
-      '/src/assets/images/architecture_green_valley_1794461373979.jpg',
-      '/src/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+      '/assets/images/architecture_green_valley_1794461373979.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
     ],
     units: [
       {
@@ -361,9 +361,9 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.72,
     },
     images: [
-      '/src/assets/images/architecture_mountain_terrace_1794461397688.jpg',
-      '/src/assets/images/hero_modern_architecture_1794461372619.jpg',
-      '/src/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+      '/assets/images/hero_modern_architecture_1794461372619.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
     ],
     units: [
       {
@@ -413,9 +413,9 @@ export const MOCK_PROPERTIES: Property[] = [
       lng: 75.642,
     },
     images: [
-      '/src/assets/images/interior_luxury_living_1794461372943.jpg',
-      '/src/assets/images/architecture_mountain_terrace_1794461397688.jpg',
-      '/src/assets/images/interior_bedroom_suite_1794461397484.jpg',
+      '/assets/images/interior_luxury_living_1794461372943.jpg',
+      '/assets/images/architecture_mountain_terrace_1794461397688.jpg',
+      '/assets/images/interior_bedroom_suite_1794461397484.jpg',
     ],
     units: [
       {

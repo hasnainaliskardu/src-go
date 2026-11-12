@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigateHome }) =>
         {/* Full-width architectural background */}
         <div className="absolute inset-0 z-0">
           <ImageWithFallback
-            src="/src/assets/images/hero_modern_architecture_1794461372619.jpg"
+            src="/assets/images/hero_modern_architecture_1794461372619.jpg"
             alt="SRC Architecture 404"
             className="w-full h-full object-cover grayscale contrast-125 brightness-75"
           />
