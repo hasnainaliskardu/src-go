@@ -30,12 +30,14 @@ interface HomePageProps {
   onNavigate: (path: string) => void;
   onSelectProperty: (slug: string) => void;
   onSelectProject: (slug: string) => void;
+  onOpenBookCall?: (dept?: string) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onSelectProperty,
   onSelectProject,
+  onOpenBookCall,
 }) => {
   // Hero Multi-Slide State
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
@@ -184,10 +186,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ArrowUpRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => onNavigate('/book-meeting')}
-                className="px-7 py-3.5 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-xs font-bold hover:bg-white/30 transition-all cursor-pointer"
+                onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
+                className="px-7 py-3.5 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-xs font-bold hover:bg-white/30 transition-all cursor-pointer flex items-center gap-2"
               >
-                Book a Corporate Meeting
+                <span>Book a Call</span>
               </button>
             </div>
           </div>
@@ -816,10 +818,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <button
-              onClick={() => onNavigate('/book-meeting')}
+              onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
               className="px-8 py-3.5 rounded-full bg-[#CBCEED] hover:bg-white text-[#121212] text-xs font-bold transition-all shadow-md cursor-pointer"
             >
-              Book a Corporate Meeting
+              Book a Call
             </button>
             <button
               onClick={() => onNavigate('/contact')}

@@ -14,6 +14,7 @@ import { BookMeetingPage } from './pages/BookMeetingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AuthModal } from './components/modals/AuthModal';
 import { BookingSuccessModal } from './components/modals/BookingSuccessModal';
+import { BookCallModal } from './components/modals/BookCallModal';
 import { MOCK_PROPERTIES, MOCK_CORPORATE_PROJECTS } from './data/mockData';
 import { BookingDetails, ConfirmedReservation, UserProfile } from './types';
 
@@ -22,6 +23,15 @@ export default function App() {
   const [selectedPropertySlug, setSelectedPropertySlug] = useState<string>('786-sw-123th-ave');
   const [selectedProjectSlug, setSelectedProjectSlug] = useState<string>('construction');
   const [meetingDepartment, setMeetingDepartment] = useState<string>('General Business Enquiry');
+  const [isBookCallModalOpen, setIsBookCallModalOpen] = useState(false);
+  const [bookCallDepartment, setBookCallDepartment] = useState('Real Estate Residencies');
+
+  const handleOpenBookCall = (department?: string) => {
+    if (department) {
+      setBookCallDepartment(department);
+    }
+    setIsBookCallModalOpen(true);
+  };
 
   // Active booking for checkout flow
   const defaultProperty = MOCK_PROPERTIES[0];
@@ -160,6 +170,7 @@ export default function App() {
           onNavigate={navigateTo}
           onSelectProperty={handleSelectProperty}
           onSelectProject={handleSelectProject}
+          onOpenBookCall={handleOpenBookCall}
         />
       );
     }
@@ -185,8 +196,7 @@ export default function App() {
           project={matched}
           onNavigate={navigateTo}
           onBookMeeting={(dept) => {
-            setMeetingDepartment(dept);
-            navigateTo('/book-meeting');
+            handleOpenBookCall(dept);
           }}
         />
       );
@@ -263,6 +273,7 @@ export default function App() {
         onNavigate={navigateTo}
         user={user}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenBookCall={handleOpenBookCall}
       />
 
       {/* Main Page Content */}
@@ -271,7 +282,14 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer onNavigate={navigateTo} />
+      <Footer onNavigate={navigateTo} onOpenBookCall={handleOpenBookCall} />
+
+      {/* Book a Call Interactive Modal (Popup) */}
+      <BookCallModal
+        isOpen={isBookCallModalOpen}
+        onClose={() => setIsBookCallModalOpen(false)}
+        initialDepartment={bookCallDepartment}
+      />
 
       {/* Global Auth / Profile Modal */}
       <AuthModal

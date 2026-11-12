@@ -229,7 +229,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                 onClick={() => onBookMeeting(project.industry)}
                 className="w-full py-4 rounded-full bg-[#121212] hover:bg-black/85 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Schedule Project Discussion</span>
+                <span>Book a Call for this Project</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>

@@ -4,9 +4,10 @@ import { SRS_COMPANY_INFO, MOCK_CORPORATE_PROJECTS } from '../../data/mockData';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
+  onOpenBookCall?: (dept?: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) => {
   return (
     <footer className="w-full bg-white text-[#121212] border-t border-neutral-200/80 pt-16 pb-12 mt-20">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
@@ -96,10 +97,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('/book-meeting')}
+                  onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
                   className="hover:text-[#121212] font-semibold text-[#121212] transition-colors cursor-pointer text-left"
                 >
-                  Book a Meeting
+                  Book a Call
                 </button>
               </li>
               <li>
