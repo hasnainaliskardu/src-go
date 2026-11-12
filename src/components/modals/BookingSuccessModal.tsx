@@ -1,0 +1,127 @@
+import React from 'react';
+import { CheckCircle2, Download, Home, Calendar, MapPin, ShieldCheck, Key } from 'lucide-react';
+import { ConfirmedReservation } from '../../types';
+
+interface BookingSuccessModalProps {
+  reservation: ConfirmedReservation | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onNavigateHome: () => void;
+  onViewReservations: () => void;
+}
+
+export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
+  reservation,
+  isOpen,
+  onClose,
+  onNavigateHome,
+  onViewReservations,
+}) => {
+  if (!isOpen || !reservation) return null;
+
+  const handlePrintReceipt = () => {
+    window.print();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-[28px] max-w-lg w-full p-8 relative shadow-2xl overflow-hidden border border-neutral-100">
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 rounded-full bg-[#CBCEED]/40 border-2 border-[#CBCEED] flex items-center justify-center mx-auto mb-4 text-[#121212]">
+            <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
+            Reservation Confirmed
+          </span>
+          <h3 className="text-2xl font-extrabold text-[#121212] mt-1">
+            We look forward to hosting you
+          </h3>
+          <p className="text-xs text-[#717171] mt-1">
+            Reference: <span className="font-mono font-bold text-[#121212]">{reservation.bookingId}</span>
+          </p>
+        </div>
+
+        {/* Property & Stay Summary */}
+        <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-100 space-y-4 mb-6">
+          <div className="flex items-start justify-between pb-3 border-b border-neutral-200/60">
+            <div>
+              <h4 className="font-bold text-[#121212] text-sm">
+                {reservation.propertyName}
+              </h4>
+              <p className="text-xs font-semibold text-[#717171] mt-0.5">
+                {reservation.unitName}
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#121212] bg-[#CBCEED] px-3 py-1 rounded-full">
+              ${reservation.total.toFixed(2)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span className="text-[#717171] block">Check-In</span>
+              <span className="font-bold text-[#121212] flex items-center gap-1.5 mt-0.5">
+                <Calendar className="w-3.5 h-3.5 text-[#121212]" />
+                {reservation.checkIn} (from 2:00 PM)
+              </span>
+            </div>
+            <div>
+              <span className="text-[#717171] block">Check-Out</span>
+              <span className="font-bold text-[#121212] flex items-center gap-1.5 mt-0.5">
+                <Calendar className="w-3.5 h-3.5 text-[#121212]" />
+                {reservation.checkOut} (until 11:00 AM)
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-2 text-xs text-[#717171] flex items-center gap-2">
+            <MapPin className="w-3.5 h-3.5 text-[#121212] shrink-0" />
+            <span className="truncate">{reservation.propertyAddress}</span>
+          </div>
+        </div>
+
+        {/* Digital Check-In Instructions */}
+        <div className="p-4 rounded-2xl bg-[#ECEEFA] border border-[#CBCEED] mb-6 flex items-start gap-3">
+          <Key className="w-5 h-5 text-[#121212] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#121212]">
+            <p className="font-bold">Digital Keypad Access Code</p>
+            <p className="mt-0.5 text-neutral-600">
+              Your unit code is <span className="font-mono font-bold text-black">#7864#</span>. Full concierge arrival details have been dispatched to <span className="font-semibold">{reservation.guestEmail}</span>.
+            </p>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={handlePrintReceipt}
+            className="flex-1 py-3 px-4 rounded-full border border-neutral-300 hover:border-black text-xs font-bold text-[#121212] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            <span>Print Receipt</span>
+          </button>
+          <button
+            onClick={() => {
+              onClose();
+              onViewReservations();
+            }}
+            className="flex-1 py-3 px-4 rounded-full bg-[#121212] hover:bg-black/85 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>View My Bookings</span>
+          </button>
+        </div>
+
+        <button
+          onClick={() => {
+            onClose();
+            onNavigateHome();
+          }}
+          className="w-full mt-3 py-2 text-xs text-[#717171] hover:text-[#121212] text-center font-medium"
+        >
+          Return to Homepage
+        </button>
+      </div>
+    </div>
+  );
+};

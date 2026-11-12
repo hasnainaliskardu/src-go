@@ -1,0 +1,6 @@
+{
+  "name": "SRC Real Estate — Modern Properties for Your Life",
+  "description": "SRC is Skardu's premier luxury real estate and residential development firm, offering modern architectural residences, apartments, and mountain estates in Gilgit-Baltistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
