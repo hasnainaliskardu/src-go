@@ -149,9 +149,27 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#717171]">
-          <p>© 2026 SRC. All Rights Reserved. Built for Skardu, Gilgit-Baltistan, Pakistan.</p>
+        {/* Bottom Bar with SkarduX Watermark */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#717171]">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+            <p>© 2026 SRC. All Rights Reserved. Built for Skardu, Gilgit-Baltistan, Pakistan.</p>
+            <span className="hidden sm:inline text-neutral-300">|</span>
+            <div className="flex items-center gap-1.5">
+              <span>Crafted & Engineered by</span>
+              <a
+                href="https://skardux.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-100 hover:bg-[#CBCEED] text-[#121212] font-bold tracking-wide transition-colors group cursor-pointer"
+                title="Visit SkarduX"
+              >
+                <span>SkarduX</span>
+                <span className="text-[10px] text-neutral-500 font-normal group-hover:text-[#121212]">(skardux.com)</span>
+                <ArrowUpRight className="w-3 h-3 text-[#121212] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          </div>
+
           <div className="flex items-center gap-6">
             <span className="hover:text-[#121212] cursor-pointer">Privacy Policy</span>
             <span className="hover:text-[#121212] cursor-pointer">Terms of Service</span>
