@@ -49,6 +49,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     updateCompanyInfo,
     updateHeroConfig,
     updateSections,
+    updateSeo,
     updateDivisions,
     addProperty,
     updateProperty,
@@ -58,7 +59,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     deleteProject,
     updateBookingStatus,
     deleteBooking,
-    resetToDefaults,
     importSiteBackup,
   } = useSiteData();
 
@@ -66,10 +66,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Login Form State
-  const [loginEmail, setLoginEmail] = useState('admin@srs-group.com');
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const logoUrl = siteData.companyInfo.logoUrl;
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,28 +93,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('/')}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                className="w-4 h-4 text-white"
-              >
-                <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                <line x1="12" y1="22" x2="12" y2="15.5" />
-                <polyline points="22 8.5 12 15.5 2 8.5" />
-                <line x1="12" y1="2" x2="12" y2="8.5" />
-              </svg>
-            </div>
-            <div className="text-left">
-              <span className="text-lg font-extrabold tracking-tight text-[#121212] block leading-none">
-                SRS
-              </span>
-              <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase">
-                CMS Admin Portal
-              </span>
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={siteData.companyInfo.fullName}
+                className="h-9 sm:h-10 w-auto max-w-[170px] object-contain"
+              />
+            ) : (
+              <>
+                <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    className="w-4 h-4 text-white"
+                  >
+                    <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
+                    <line x1="12" y1="22" x2="12" y2="15.5" />
+                    <polyline points="22 8.5 12 15.5 2 8.5" />
+                    <line x1="12" y1="2" x2="12" y2="8.5" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <span className="text-lg font-extrabold tracking-tight text-[#121212] block leading-none">
+                    {siteData.companyInfo.name || 'SRS'}
+                  </span>
+                  <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase">
+                    CMS Admin Portal
+                  </span>
+                </div>
+              </>
+            )}
           </button>
 
           <button
@@ -155,6 +167,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="admin@srspakistan.com"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold focus:outline-none focus:border-[#121212]"
                   />
                 </div>
@@ -186,34 +199,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               </button>
             </form>
 
-            {/* Default Team Credentials Box */}
-            <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#121212]">Default Team Access</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginEmail('admin@srs-group.com');
-                    setLoginPassword('SRS@Admin2025');
-                  }}
-                  className="text-[11px] font-bold underline text-[#121212] cursor-pointer"
-                >
-                  Auto-fill
-                </button>
-              </div>
-              <div className="text-[11px] text-[#717171] font-mono space-y-0.5">
-                <p>Email: admin@srs-group.com</p>
-                <p>Pass: SRS@Admin2025</p>
-              </div>
-              <p className="text-[10px] text-[#717171]">
-                You can change the password anytime inside Settings & Security.
-              </p>
-            </div>
+            <p className="text-[11px] text-[#717171] text-center pt-1">
+              Authorized SRS Co. Private Limited marketing &amp; executive access only.
+            </p>
           </div>
         </div>
 
         <div className="text-center text-[11px] text-[#717171]">
-          SRS Co. Private Limited · Content Management System
+          SRS Co. Private Limited · srspakistan.com · Content Management System
         </div>
       </div>
     );
@@ -224,9 +217,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     { id: 'hero', label: 'Hero & Media', icon: ImageIcon, badge: siteData.hero.slides.length },
     { id: 'properties', label: 'Properties', icon: Building, badge: siteData.properties.length },
     { id: 'projects', label: 'Projects & Divisions', icon: Layers, badge: siteData.projects.length },
-    { id: 'sections', label: 'Home, About & Contact', icon: FileText },
+    { id: 'sections', label: 'All Pages & Logo', icon: FileText },
     { id: 'bookings', label: 'Calls & Bookings', icon: CalendarCheck, badge: bookings.length },
-    { id: 'settings', label: 'Settings & Password', icon: Settings },
+    { id: 'settings', label: 'SEO & Security', icon: Settings },
   ];
 
   const pendingCount = bookings.filter((b) => b.status === 'Pending').length;
@@ -239,28 +232,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         <div className="p-5 space-y-6">
           {/* Brand Lockup */}
           <div className="flex items-center gap-2.5 px-2">
-            <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                className="w-4 h-4 text-white"
-              >
-                <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                <line x1="12" y1="22" x2="12" y2="15.5" />
-                <polyline points="22 8.5 12 15.5 2 8.5" />
-                <line x1="12" y1="2" x2="12" y2="8.5" />
-              </svg>
-            </div>
-            <div>
-              <span className="text-base font-extrabold tracking-tight text-[#121212] block leading-none">
-                SRS Admin
-              </span>
-              <span className="text-[10px] font-bold tracking-wider text-[#717171] uppercase">
-                CMS Workspace
-              </span>
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={siteData.companyInfo.fullName}
+                className="h-9 w-auto max-w-[165px] object-contain"
+              />
+            ) : (
+              <>
+                <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    className="w-4 h-4 text-white"
+                  >
+                    <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
+                    <line x1="12" y1="22" x2="12" y2="15.5" />
+                    <polyline points="22 8.5 12 15.5 2 8.5" />
+                    <line x1="12" y1="2" x2="12" y2="8.5" />
+                  </svg>
+                </div>
+                <div>
+                  <span className="text-base font-extrabold tracking-tight text-[#121212] block leading-none">
+                    SRS Admin
+                  </span>
+                  <span className="text-[10px] font-bold tracking-wider text-[#717171] uppercase">
+                    CMS Workspace
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Navigation Menu */}
@@ -573,7 +576,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               adminEmail={adminEmail}
               siteData={siteData}
               onChangePassword={changeAdminPassword}
-              onResetDefaults={resetToDefaults}
+              onSaveSeo={updateSeo}
               onImportBackup={importSiteBackup}
             />
           )}

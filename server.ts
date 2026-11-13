@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS } from './src/data/mockData.js';
+import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS, DEFAULT_SEO_CONFIG } from './src/data/mockData.js';
 import type { SiteContentData, MeetingBooking } from './src/types/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -15,8 +15,8 @@ const CMS_FILE = path.join(DATA_DIR, 'cms-db.json');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings-db.json');
 const AUTH_FILE = path.join(DATA_DIR, 'admin-auth.json');
 
-const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@srs-group.com';
-const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'SRS@Admin2025';
+const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@srspakistan.com';
+const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'SRS@2026';
 
 interface AuthStore {
   email: string;
@@ -73,6 +73,7 @@ function readCmsData(): SiteContentData {
       companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(parsed.companyInfo || {}) },
       hero: { ...DEFAULT_SITE_CONTENT.hero, ...(parsed.hero || {}) },
       sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
+      seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },
     };
   } catch {
     return DEFAULT_SITE_CONTENT;
@@ -167,10 +168,51 @@ async function startServer() {
     }
   });
 
-  // Admin CMS Reset
-  app.post('/api/cms/reset', requireAdmin, (_req, res) => {
-    writeCmsData(DEFAULT_SITE_CONTENT);
-    res.json({ ok: true, data: DEFAULT_SITE_CONTENT });
+  // Dynamic robots.txt & sitemap.xml for srspakistan.com
+  app.get('/robots.txt', (_req, res) => {
+    const cms = readCmsData();
+    const rawDomain = (cms.seo?.domain || 'srspakistan.com').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: https://${rawDomain}/sitemap.xml\n`
+    );
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    const cms = readCmsData();
+    const rawDomain = (cms.seo?.domain || 'srspakistan.com').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    const baseUrl = `https://${rawDomain}`;
+    const today = new Date().toISOString().split('T')[0];
+
+    const staticUrls = [
+      { loc: `${baseUrl}/`, changefreq: 'weekly', priority: '1.0' },
+      { loc: `${baseUrl}/about`, changefreq: 'monthly', priority: '0.8' },
+      { loc: `${baseUrl}/projects`, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/properties`, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/book-meeting`, changefreq: 'monthly', priority: '0.8' },
+      { loc: `${baseUrl}/contact`, changefreq: 'monthly', priority: '0.8' },
+    ];
+
+    const projectUrls = (cms.projects || []).map((p) => ({
+      loc: `${baseUrl}/projects/${p.slug}`,
+      changefreq: 'monthly',
+      priority: '0.8',
+    }));
+
+    const propertyUrls = (cms.properties || []).map((p) => ({
+      loc: `${baseUrl}/property/${p.slug}`,
+      changefreq: 'weekly',
+      priority: '0.8',
+    }));
+
+    const allUrls = [...staticUrls, ...projectUrls, ...propertyUrls];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n')}\n</urlset>\n`;
+
+    res.type('application/xml').send(xml);
   });
 
   // Bookings Read (Admin)

@@ -25,7 +25,8 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
   onNavigate,
   preselectedDepartment = 'General Business Enquiry',
 }) => {
-  const { addBooking } = useSiteData();
+  const { siteData, addBooking } = useSiteData();
+  const sections = siteData.sections;
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -101,13 +102,13 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-              SRS Corporate Liaison
+              {sections.meetingPageEyebrow}
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121212] mt-1">
-              Book a Corporate Meeting
+              {sections.meetingPageTitle}
             </h1>
             <p className="text-sm text-[#717171] mt-1">
-              Connect directly with our division directors for real estate acquisitions, civil tenders, industrial supply, or technology outsourcing.
+              {sections.meetingPageSubtitle}
             </p>
           </div>
         </div>

@@ -4,18 +4,19 @@ import {
   CompanyInfo,
   SiteHeroConfig,
   HomeSectionsContent,
+  SiteSeoConfig,
   BusinessDivision,
   CorporateProject,
   Property,
   MeetingBooking,
 } from '../types';
-import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS } from '../data/mockData';
+import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS, DEFAULT_SEO_CONFIG } from '../data/mockData';
 
 const CMS_STORAGE_KEY = 'srs_cms_data_v1';
 const BOOKINGS_STORAGE_KEY = 'srs_bookings_v1';
 const ADMIN_TOKEN_KEY = 'srs_admin_token_v1';
 const ADMIN_EMAIL_KEY = 'srs_admin_email_v1';
-const LOCAL_ADMIN_CREDS_KEY = 'srs_admin_local_creds_v1';
+const LOCAL_ADMIN_CREDS_KEY = 'srs_admin_local_creds_v2';
 
 interface LocalAdminCreds {
   email: string;
@@ -23,8 +24,8 @@ interface LocalAdminCreds {
 }
 
 const DEFAULT_LOCAL_CREDS: LocalAdminCreds = {
-  email: 'admin@srs-group.com',
-  password: 'SRS@Admin2025',
+  email: 'admin@srspakistan.com',
+  password: 'SRS@2026',
 };
 
 interface SiteDataContextValue {
@@ -45,6 +46,7 @@ interface SiteDataContextValue {
   updateCompanyInfo: (companyInfo: CompanyInfo) => Promise<void>;
   updateHeroConfig: (hero: SiteHeroConfig) => Promise<void>;
   updateSections: (sections: HomeSectionsContent) => Promise<void>;
+  updateSeo: (seo: SiteSeoConfig) => Promise<void>;
   updateDivisions: (divisions: BusinessDivision[]) => Promise<void>;
   addProperty: (property: Property) => Promise<void>;
   updateProperty: (property: Property) => Promise<void>;
@@ -56,7 +58,6 @@ interface SiteDataContextValue {
   updateBookingStatus: (id: string, status: MeetingBooking['status']) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
   refreshBookings: () => Promise<void>;
-  resetToDefaults: () => Promise<void>;
   importSiteBackup: (jsonString: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -88,6 +89,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(parsed.companyInfo || {}) },
           hero: { ...DEFAULT_SITE_CONTENT.hero, ...(parsed.hero || {}) },
           sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
+          seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },
         };
       }
     } catch {
@@ -130,6 +132,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(cmsRes.data.companyInfo || {}) },
           hero: { ...DEFAULT_SITE_CONTENT.hero, ...(cmsRes.data.hero || {}) },
           sections: { ...DEFAULT_SITE_CONTENT.sections, ...(cmsRes.data.sections || {}) },
+          seo: { ...DEFAULT_SEO_CONFIG, ...(cmsRes.data.seo || {}) },
         };
         setSiteData(merged);
         try {
@@ -340,6 +343,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     await persistCmsData({ ...siteData, sections });
   };
 
+  const updateSeo = async (seo: SiteSeoConfig) => {
+    await persistCmsData({ ...siteData, seo });
+  };
+
   const updateDivisions = async (divisions: BusinessDivision[]) => {
     await persistCmsData({ ...siteData, divisions });
   };
@@ -453,17 +460,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  const resetToDefaults = async () => {
-    setSiteData(DEFAULT_SITE_CONTENT);
-    localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(DEFAULT_SITE_CONTENT));
-    if (backendMode === 'server' && adminToken) {
-      await safeFetchJson('/api/cms/reset', {
-        method: 'POST',
-        headers: { 'x-admin-token': adminToken },
-      });
-    }
-  };
-
   const importSiteBackup = async (jsonString: string) => {
     try {
       const parsed = JSON.parse(jsonString) as Partial<SiteContentData>;
@@ -476,6 +472,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(parsed.companyInfo || {}) },
         hero: { ...DEFAULT_SITE_CONTENT.hero, ...(parsed.hero || {}) },
         sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
+        seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },
       };
       await persistCmsData(merged);
       return { ok: true };
@@ -500,6 +497,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateCompanyInfo,
         updateHeroConfig,
         updateSections,
+        updateSeo,
         updateDivisions,
         addProperty,
         updateProperty,
@@ -511,7 +509,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateBookingStatus,
         deleteBooking,
         refreshBookings,
-        resetToDefaults,
         importSiteBackup,
       }}
     >

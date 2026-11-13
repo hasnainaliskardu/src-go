@@ -105,29 +105,38 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleLinkClick('/')}
           className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
         >
-          {/* Geometric Architectural Hexagon/Stone Icon */}
-          <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white transition-transform group-hover:scale-105 duration-200 shadow-sm">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              className="w-4 h-4 text-white"
-            >
-              <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-              <line x1="12" y1="22" x2="12" y2="15.5" />
-              <polyline points="22 8.5 12 15.5 2 8.5" />
-              <line x1="12" y1="2" x2="12" y2="8.5" />
-            </svg>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
-              SRS
-            </span>
-            <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
-              Co. Private Limited
-            </span>
-          </div>
+          {siteData.companyInfo.logoUrl ? (
+            <img
+              src={siteData.companyInfo.logoUrl}
+              alt={siteData.companyInfo.fullName}
+              className="h-9 sm:h-10 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-[1.02] duration-200"
+            />
+          ) : (
+            <>
+              <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white transition-transform group-hover:scale-105 duration-200 shadow-sm">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  className="w-4 h-4 text-white"
+                >
+                  <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
+                  <line x1="12" y1="22" x2="12" y2="15.5" />
+                  <polyline points="22 8.5 12 15.5 2 8.5" />
+                  <line x1="12" y1="2" x2="12" y2="8.5" />
+                </svg>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
+                  {siteData.companyInfo.name || 'SRS'}
+                </span>
+                <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
+                  Co. Private Limited
+                </span>
+              </div>
+            </>
+          )}
         </button>
 
         {/* Desktop Navigation Links & Action Buttons */}

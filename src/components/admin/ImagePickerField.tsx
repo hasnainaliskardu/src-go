@@ -7,18 +7,36 @@ interface ImagePickerFieldProps {
   value: string;
   onChange: (nextUrl: string) => void;
   helperText?: string;
+  preserveTransparency?: boolean;
+  allowClear?: boolean;
+  hideLibrary?: boolean;
+  accept?: string;
 }
 
-async function compressImageFileToDataUrl(file: File): Promise<string> {
+async function compressImageFileToDataUrl(
+  file: File,
+  preserveTransparency = false
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file'));
     reader.onload = () => {
+      const rawResult = reader.result as string;
+
+      // Preserve vector SVGs and small transparent PNGs directly
+      if (file.type === 'image/svg+xml') {
+        resolve(rawResult);
+        return;
+      }
+
+      const isTransparentType =
+        preserveTransparency || file.type === 'image/png' || file.type === 'image/webp';
+
       const img = new window.Image();
       img.onerror = () => reject(new Error('Invalid image format'));
       img.onload = () => {
-        const maxWidth = 1400;
-        const maxHeight = 1000;
+        const maxWidth = isTransparentType ? 900 : 1400;
+        const maxHeight = isTransparentType ? 600 : 1000;
         let { width, height } = img;
 
         if (width > maxWidth || height > maxHeight) {
@@ -32,13 +50,18 @@ async function compressImageFileToDataUrl(file: File): Promise<string> {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve(reader.result as string);
+          resolve(rawResult);
           return;
         }
+        ctx.clearRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
+        resolve(
+          isTransparentType
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', 0.84)
+        );
       };
-      img.src = reader.result as string;
+      img.src = rawResult;
     };
     reader.readAsDataURL(file);
   });
@@ -49,6 +72,10 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
   value,
   onChange,
   helperText,
+  preserveTransparency = false,
+  allowClear = false,
+  hideLibrary = false,
+  accept = 'image/*',
 }) => {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -59,7 +86,7 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
     if (!file) return;
     setIsUploading(true);
     try {
-      const dataUrl = await compressImageFileToDataUrl(file);
+      const dataUrl = await compressImageFileToDataUrl(file, preserveTransparency);
       onChange(dataUrl);
     } catch {
       // Ignore invalid image
@@ -71,19 +98,23 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <label className="block text-xs font-bold text-[#121212]">{label}</label>
         {helperText && <span className="text-[11px] text-[#717171]">{helperText}</span>}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center p-3 rounded-2xl border border-neutral-200 bg-neutral-50/60">
         {/* Preview Thumbnail */}
-        <div className="w-20 h-16 rounded-xl overflow-hidden bg-neutral-200 shrink-0 border border-neutral-200 flex items-center justify-center">
+        <div
+          className={`w-20 h-16 rounded-xl overflow-hidden shrink-0 border border-neutral-200 flex items-center justify-center ${
+            preserveTransparency ? 'bg-white p-1.5' : 'bg-neutral-200'
+          }`}
+        >
           {value ? (
             <img
               src={value}
               alt={label}
-              className="w-full h-full object-cover"
+              className={`w-full h-full ${preserveTransparency ? 'object-contain' : 'object-cover'}`}
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.opacity = '0.3';
               }}
@@ -99,7 +130,11 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
             type="text"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="/assets/images/... or https://..."
+            placeholder={
+              preserveTransparency
+                ? 'Upload PNG/SVG logo or paste image URL...'
+                : '/assets/images/... or https://...'
+            }
             className="w-full bg-white px-3 py-2 rounded-xl border border-neutral-200 text-xs font-medium text-[#121212] focus:outline-none focus:border-[#121212]"
           />
 
@@ -111,22 +146,34 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
               className="px-3 py-1.5 rounded-full bg-[#121212] hover:bg-black/85 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
             >
               <Upload className="w-3 h-3" />
-              <span>{isUploading ? 'Processing...' : 'Upload Photo'}</span>
+              <span>{isUploading ? 'Processing...' : preserveTransparency ? 'Upload PNG / Logo' : 'Upload Photo'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setLibraryOpen(true)}
-              className="px-3 py-1.5 rounded-full bg-white border border-neutral-300 hover:border-[#121212] text-[#121212] text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <FolderOpen className="w-3 h-3" />
-              <span>Site Media Library</span>
-            </button>
+            {!hideLibrary && (
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                className="px-3 py-1.5 rounded-full bg-white border border-neutral-300 hover:border-[#121212] text-[#121212] text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <FolderOpen className="w-3 h-3" />
+                <span>Site Media Library</span>
+              </button>
+            )}
+
+            {allowClear && value && (
+              <button
+                type="button"
+                onClick={() => onChange('')}
+                className="px-3 py-1.5 rounded-full bg-white border border-neutral-300 hover:border-rose-500 text-rose-700 text-[11px] font-bold cursor-pointer transition-colors"
+              >
+                Use Default Monogram
+              </button>
+            )}
 
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept={accept}
               onChange={handleFileChange}
               className="hidden"
             />

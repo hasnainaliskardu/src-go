@@ -28,6 +28,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
 }) => {
   const { siteData } = useSiteData();
   const propertiesList = siteData.properties;
+  const sections = siteData.sections;
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState('');
@@ -104,10 +105,10 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#121212]">
-                Properties in Skardu
+                {sections.propertiesPageTitle}
               </h1>
               <p className="text-sm text-[#717171] mt-1">
-                Explore luxury residences, private mountain villas, and penthouses in Gilgit-Baltistan.
+                {sections.propertiesPageSubtitle}
               </p>
             </div>
 
@@ -418,7 +419,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#121212]">
-                    Available Residentials
+                    {sections.propertiesAvailableHeading}
                   </h2>
                 </div>
 
@@ -518,7 +519,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#121212]">
-                    Upcoming Properties
+                    {sections.propertiesUpcomingHeading}
                   </h2>
                 </div>
 

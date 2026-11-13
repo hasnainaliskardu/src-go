@@ -79,10 +79,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <section className="space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-              Operational Scope
+              {sections.aboutDivisionsEyebrow}
             </span>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#121212] tracking-tight">
-              Our {divisions.length} Business Divisions
+              {sections.aboutDivisionsHeading}
             </h2>
           </div>
 
@@ -129,10 +129,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <section className="p-8 sm:p-12 rounded-[28px] border border-neutral-200/90 bg-neutral-50/70 space-y-6">
           <div className="max-w-3xl space-y-3">
             <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-              Institutional Governance
+              {sections.aboutGovernanceEyebrow}
             </span>
             <h3 className="text-2xl sm:text-4xl font-extrabold text-[#121212]">
-              Commitment to Safety, Compliance, & Sustainability
+              {sections.aboutGovernanceTitle}
             </h3>
             <p className="text-sm text-[#717171] leading-relaxed">
               {sections.aboutGovernanceBody}
@@ -143,23 +143,23 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         {/* Call to action */}
         <section className="rounded-[28px] bg-[#121212] text-white p-10 sm:p-16 text-center space-y-6">
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            Explore Strategic Business Partnerships
+            {sections.aboutCtaHeadline}
           </h2>
           <p className="text-sm text-neutral-400 max-w-xl mx-auto">
-            Connect directly with SRS Co. Private Limited executive directors for joint ventures, bulk procurement, or real estate opportunities.
+            {sections.aboutCtaDescription}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <button
               onClick={() => onNavigate('/book-meeting')}
               className="px-8 py-3.5 rounded-full bg-[#CBCEED] hover:bg-white text-[#121212] text-xs font-bold transition-colors cursor-pointer"
             >
-              Book a Corporate Meeting
+              {sections.aboutCtaPrimaryLabel}
             </button>
             <button
               onClick={() => onNavigate('/contact')}
               className="px-8 py-3.5 rounded-full border border-white/40 text-white text-xs font-bold hover:bg-white/10 transition-colors cursor-pointer"
             >
-              Contact Corporate Liaison
+              {sections.aboutCtaSecondaryLabel}
             </button>
           </div>
         </section>

@@ -7,6 +7,7 @@ import {
   CompanyInfo,
   SiteHeroConfig,
   HomeSectionsContent,
+  SiteSeoConfig,
   SiteContentData,
   MeetingBooking,
 } from '../types';
@@ -21,7 +22,8 @@ export const SRS_COMPANY_INFO: CompanyInfo = {
   address: 'Corporate Headquarters: Blue Area, Islamabad & Regional Offices in Rawalpindi & Skardu, Pakistan',
   phone: '+92 51 8443900',
   whatsapp: '+92 300 8594123',
-  email: 'corporate@srs-group.com',
+  email: 'info@srspakistan.com',
+  logoUrl: '',
   foundedYear: 2001,
   activeProjects: 8,
   totalProperties: 1247,
@@ -858,6 +860,8 @@ export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
   heroSubtitle: 'SRS Co. Private Limited',
   heroTagline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
   circularBadgeText: 'SRS CO. · SHAPING TOMORROW ·',
+  primaryCtaLabel: 'Explore All Projects',
+  secondaryCtaLabel: 'Book a Call',
   videoModalEyebrow: 'Corporate Showcase',
   videoModalTitle: 'SRS Co. Private Limited — Group Operations Reel',
   videoModalOverlayHeading: 'Multi-Industry Corporate Architecture',
@@ -866,7 +870,23 @@ export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
   slides: HERO_SLIDES,
 };
 
+export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {
+  domain: 'srspakistan.com',
+  siteTitle: 'SRS Co. Private Limited — Real Estate, Construction & Industrial Group Pakistan',
+  metaDescription:
+    'SRS Co. Private Limited operates across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, Crusher Plants, and Global Technology Services in Pakistan.',
+  ogImage: '/assets/images/hero_modern_architecture_1794461372619.jpg',
+};
+
 export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
+  divisionsEyebrow: 'Industry Leadership & Ventures',
+  divisionsHeading: 'Corporate Projects & Divisions',
+  divisionsDescription:
+    'SRS Co. Private Limited operates specialized, legally incorporated operational entities delivering end-to-end industrial capability across Pakistan.',
+  divisionsStatLabel: 'Signature Corporate Projects',
+  divisionsStatDescription:
+    'Spanning Real Estate, Civil Works, Pipe Extrusion, Agriculture, Industrial Mining, and Global BPO.',
+  divisionsCtaLabel: 'Explore All Projects',
   mandateEyebrow: 'Corporate Mandate',
   mandateHeading: 'Quality\nIntegrity\nDiversified Growth',
   mandateDescription:
@@ -882,6 +902,11 @@ export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
   constructionStat2Label: 'Active Sites Managed',
   constructionImage: '/assets/images/project_construction_site_1794499939028.jpg',
   constructionCtaLabel: 'Discover Construction Sites',
+  residentialsEyebrow: 'Residential Landmarks',
+  residentialsHeading: 'Available Residentials & Residencies',
+  residentialsCtaLabel: 'Check availability of apartments',
+  industrialEyebrow: 'Industrial Capacity',
+  industrialHeading: 'Industrial Manufacturing & Heavy Operations',
   whyEyebrow: 'Institutional Reliability',
   whyTitle: 'Why Choose SRS Co. Private Limited',
   whyDescription:
@@ -902,6 +927,8 @@ export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
   ctaHeadline: 'Ready to discuss your next construction, property, or industrial partnership?',
   ctaDescription:
     'Schedule an executive discussion with our directors in Islamabad or Skardu to explore commercial terms, off-plan residencies, or bulk procurement.',
+  ctaPrimaryLabel: 'Book a Call',
+  ctaSecondaryLabel: 'Contact Corporate Liaison',
   aboutHeroBadge: 'Incorporated · 2001 · Multi-Industry Group',
   aboutHeroHeadline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
   aboutHeroDescription:
@@ -913,14 +940,52 @@ export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
   aboutVisionTitle: 'Our Group Vision',
   aboutVisionBody:
     "To be recognized nationally and internationally as Pakistan's most trusted, multi-industry corporate partner—setting benchmarks in sustainable construction, industrial manufacturing, and knowledge economy innovation.",
+  aboutDivisionsEyebrow: 'Operational Scope',
+  aboutDivisionsHeading: 'Our Business Divisions',
+  aboutGovernanceEyebrow: 'Institutional Governance',
+  aboutGovernanceTitle: 'Commitment to Safety, Compliance, & Sustainability',
   aboutGovernanceBody:
     'SRS Co. Private Limited operates with comprehensive statutory compliance under the Companies Act and relevant industry regulatory bodies. Our construction sites maintain strict OSHA-aligned HSE protocols, our pipe factory adheres to PSQCA standards, and our agricultural division prioritizes ecological water management.',
+  aboutCtaHeadline: 'Explore Strategic Business Partnerships',
+  aboutCtaDescription:
+    'Connect directly with SRS Co. Private Limited executive directors for joint ventures, bulk procurement, or real estate opportunities.',
+  aboutCtaPrimaryLabel: 'Book a Corporate Meeting',
+  aboutCtaSecondaryLabel: 'Contact Corporate Liaison',
+  contactEyebrow: 'Get In Touch',
+  contactHeadline: 'Connect with SRS Co. Private Limited',
+  contactDescription:
+    'Our corporate liaison offices in Islamabad, Rawalpindi, and Skardu are available to assist with institutional contracting, wholesale procurement, property reservations, or agricultural supply.',
+  contactOfficeHeading: 'Corporate Headquarters',
+  contactBusinessHours: 'Monday – Saturday: 9:00 AM – 6:30 PM (PKT)',
+  contactWhatsappTitle: 'Instant Executive WhatsApp Desk',
+  contactWhatsappSubtitle: 'Direct messaging for tenders, procurement & visits',
+  contactSchedulerEyebrow: 'Formal In-Person / Virtual Consultation',
+  contactSchedulerTitle: 'Need a Structured Corporate Meeting?',
+  contactSchedulerDescription:
+    'Choose your specific division and pick a confirmed time slot with our directors on our meeting scheduler.',
+  contactSuccessTitle: 'Inquiry Successfully Transmitted',
+  contactSuccessMessage:
+    'Thank you for contacting SRS Co. Private Limited. Our division liaison desk will review your requirements and reach out within 4 business hours.',
+  propertiesPageTitle: 'Properties in Skardu',
+  propertiesPageSubtitle:
+    'Explore luxury residences, private mountain villas, and penthouses in Gilgit-Baltistan.',
+  propertiesAvailableHeading: 'Available Residentials',
+  propertiesUpcomingHeading: 'Upcoming Properties',
+  projectsPageEyebrow: 'SRS Portfolio',
+  projectsPageTitle: 'Corporate Projects & Operations',
+  projectsPageSubtitle:
+    'SRS Co. Private Limited drives national scale developments across six vital industries. Explore our active construction sites, industrial factories, agricultural centers, and high-altitude residencies.',
+  meetingPageEyebrow: 'SRS Corporate Liaison',
+  meetingPageTitle: 'Book a Corporate Meeting',
+  meetingPageSubtitle:
+    'Connect directly with our division directors for real estate acquisitions, civil tenders, industrial supply, or technology outsourcing.',
 };
 
 export const DEFAULT_SITE_CONTENT: SiteContentData = {
   companyInfo: SRS_COMPANY_INFO,
   hero: DEFAULT_HERO_CONFIG,
   sections: DEFAULT_HOME_SECTIONS,
+  seo: DEFAULT_SEO_CONFIG,
   divisions: BUSINESS_DIVISIONS,
   projects: MOCK_CORPORATE_PROJECTS,
   properties: MOCK_PROPERTIES,

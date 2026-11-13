@@ -149,6 +149,34 @@ function AppContent() {
     }
   }, [user]);
 
+  // Sync dynamic SEO title, meta description, canonical URL & robots directive
+  useEffect(() => {
+    const seo = siteData.seo;
+    const isAdminRoute = currentPath === '/admin';
+    if (isAdminRoute) {
+      document.title = `Admin CMS — ${siteData.companyInfo.fullName}`;
+    } else if (seo?.siteTitle) {
+      document.title = seo.siteTitle;
+    }
+
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    if (robotsMeta) {
+      robotsMeta.setAttribute('content', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
+    }
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta && seo?.metaDescription) {
+      descMeta.setAttribute('content', seo.metaDescription);
+    }
+
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink && seo?.domain) {
+      const cleanDomain = seo.domain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      const cleanPath = currentPath === '/' ? '/' : currentPath;
+      canonicalLink.setAttribute('href', `https://${cleanDomain}${cleanPath}`);
+    }
+  }, [currentPath, siteData.seo, siteData.companyInfo.fullName]);
+
   const navigateTo = (path: string) => {
     const normalized = normalizeRoutePath(path);
     setCurrentPath(normalized);

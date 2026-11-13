@@ -8,7 +8,7 @@ interface ContactPageProps {
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const { siteData, addBooking } = useSiteData();
-  const companyInfo = siteData.companyInfo;
+  const { companyInfo, sections } = siteData;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -20,12 +20,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
   const divisions = [
     'General Corporate Affairs',
-    'Real Estate & Karakoram Residencies',
-    'Construction & Civil Engineering',
-    'Pipe Factory & Wholesale Extrusion',
-    'SRS Farm Center & Agribusiness',
-    'Crusher Plant & Industrial Aggregates',
-    'Harmayun Z Optimum Solution BPO',
+    ...siteData.divisions.map((d) => d.title),
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -67,13 +62,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             <span className="text-[#121212] font-semibold">Contact Us</span>
           </div>
           <span className="text-sm font-bold uppercase tracking-widest text-[#717171]">
-            Get In Touch
+            {sections.contactEyebrow}
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#121212] mt-1">
-            Connect with SRS Co. Private Limited
+            {sections.contactHeadline}
           </h1>
           <p className="text-sm text-[#717171] mt-2 max-w-2xl leading-relaxed">
-            Our corporate liaison offices in Islamabad, Rawalpindi, and Skardu are available to assist with institutional contracting, wholesale procurement, property reservations, or agricultural supply.
+            {sections.contactDescription}
           </p>
         </div>
 
@@ -82,7 +77,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
           {/* Left Column: Contact Details & Direct Channels */}
           <div className="lg:col-span-5 space-y-6">
             <div className="p-8 rounded-[28px] bg-neutral-50 border border-neutral-200/80 space-y-6">
-              <h3 className="text-xl font-bold text-[#121212]">Corporate Headquarters</h3>
+              <h3 className="text-xl font-bold text-[#121212]">{sections.contactOfficeHeading}</h3>
 
               <div className="space-y-4 text-xs">
                 <div className="flex items-start gap-3">
@@ -126,7 +121,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <div>
                     <span className="font-bold text-[#121212] block">Business Hours</span>
                     <span className="text-[#717171]">
-                      Monday – Saturday: 9:00 AM – 6:30 PM (PKT)
+                      {sections.contactBusinessHours}
                     </span>
                   </div>
                 </div>
@@ -142,9 +137,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <div className="flex items-center gap-3">
                   <MessageCircle className="w-5 h-5 text-emerald-600" />
                   <div>
-                    <span className="text-xs font-bold block">Instant Executive WhatsApp Desk</span>
+                    <span className="text-xs font-bold block">{sections.contactWhatsappTitle}</span>
                     <span className="text-[11px] text-neutral-600">
-                      Direct messaging for tenders, procurement & visits
+                      {sections.contactWhatsappSubtitle}
                     </span>
                   </div>
                 </div>
@@ -155,13 +150,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {/* Book a Meeting CTA Card */}
             <div className="p-6 rounded-[28px] border border-neutral-200/90 bg-neutral-50/70 space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#717171] block">
-                Formal In-Person / Virtual Consultation
+                {sections.contactSchedulerEyebrow}
               </span>
               <h4 className="text-base font-bold text-[#121212]">
-                Need a Structured Corporate Meeting?
+                {sections.contactSchedulerTitle}
               </h4>
               <p className="text-xs text-[#717171] leading-relaxed">
-                Choose your specific division and pick a confirmed time slot with our directors on our meeting scheduler.
+                {sections.contactSchedulerDescription}
               </p>
               <button
                 onClick={() => onNavigate('/book-meeting')}
@@ -177,9 +172,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             {isSuccess ? (
               <div className="py-12 text-center space-y-4 animate-in fade-in">
                 <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
-                <h3 className="text-2xl font-bold text-[#121212]">Inquiry Successfully Transmitted</h3>
+                <h3 className="text-2xl font-bold text-[#121212]">{sections.contactSuccessTitle}</h3>
                 <p className="text-sm text-[#717171] max-w-md mx-auto">
-                  Thank you for contacting SRS Co. Private Limited. Our division liaison desk will review your requirements and reach out within 4 business hours.
+                  {sections.contactSuccessMessage}
                 </p>
                 <button
                   onClick={() => setIsSuccess(false)}

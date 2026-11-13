@@ -200,14 +200,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onNavigate('/projects')}
                 className="px-7 py-3.5 rounded-full bg-white text-[#121212] text-xs font-bold hover:bg-neutral-100 transition-all shadow-md cursor-pointer flex items-center gap-2"
               >
-                <span>Explore All Projects</span>
+                <span>{hero.primaryCtaLabel || 'Explore All Projects'}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
                 className="px-7 py-3.5 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-xs font-bold hover:bg-white/30 transition-all cursor-pointer flex items-center gap-2"
               >
-                <span>Book a Call</span>
+                <span>{hero.secondaryCtaLabel || 'Book a Call'}</span>
               </button>
             </div>
           </div>
@@ -260,14 +260,14 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-                Industry Leadership & Ventures
+                {sections.divisionsEyebrow}
               </span>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#121212] tracking-tight mt-1">
-                Corporate Projects & Divisions
+                {sections.divisionsHeading}
               </h2>
             </div>
             <p className="text-xs text-[#717171] max-w-md sm:text-right">
-              SRS Co. Private Limited operates specialized, legally incorporated operational entities delivering end-to-end industrial capability across Pakistan.
+              {sections.divisionsDescription}
             </p>
           </div>
 
@@ -369,10 +369,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {projects.length}+
                 </span>
                 <span className="text-sm font-bold text-[#121212] mt-1 block">
-                  Signature Corporate Projects
+                  {sections.divisionsStatLabel}
                 </span>
                 <p className="text-xs text-[#121212]/75 mt-3 leading-relaxed">
-                  Spanning Real Estate, Civil Works, Pipe Extrusion, Agriculture, Industrial Mining, and Global BPO.
+                  {sections.divisionsStatDescription}
                 </p>
               </div>
 
@@ -381,7 +381,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   onClick={() => onNavigate('/projects')}
                   className="w-full py-3.5 px-6 rounded-full bg-[#121212] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
                 >
-                  <span>Explore All Projects</span>
+                  <span>{sections.divisionsCtaLabel}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>
@@ -497,10 +497,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-                  Residential Landmarks
+                  {sections.residentialsEyebrow}
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#121212] mt-1">
-                  Available Residentials & Residencies
+                  {sections.residentialsHeading}
                 </h2>
               </div>
               <div className="flex items-center gap-4">
@@ -620,7 +620,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={() => onSelectProperty(featuredResidential.slug)}
                     className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white hover:bg-neutral-100 text-[#121212] text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>Check availability of apartments</span>
+                    <span>{sections.residentialsCtaLabel}</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -635,10 +635,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         <section className="space-y-8">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
-              Industrial Capacity
+              {sections.industrialEyebrow}
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#121212] tracking-tight mt-1">
-              Industrial Manufacturing & Heavy Operations
+              {sections.industrialHeading}
             </h2>
           </div>
 
@@ -664,7 +664,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="space-y-3">
                   <h3 className="text-2xl font-bold text-[#121212]">
-                    {pipeFactoryProject.name} — High-Density HDPE & PVC
+                    {pipeFactoryProject.name}
                   </h3>
                   <p className="text-xs text-[#717171] leading-relaxed">
                     {pipeFactoryProject.shortDescription}
@@ -672,7 +672,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="pt-2 flex items-center justify-between text-xs font-bold text-[#121212]">
                     <span>{pipeFactoryProject.specifications[0]?.value || '45,000 Tons/Yr Throughput'}</span>
                     <span className="group-hover:underline flex items-center gap-1">
-                      <span>View Factory Page</span>
+                      <span>View {pipeFactoryProject.category}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -701,7 +701,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <div className="space-y-3">
                   <h3 className="text-2xl font-bold text-[#121212]">
-                    {crusherProject.name} — Multi-Stage Stone Aggregates
+                    {crusherProject.name}
                   </h3>
                   <p className="text-xs text-[#717171] leading-relaxed">
                     {crusherProject.shortDescription}
@@ -709,7 +709,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="pt-2 flex items-center justify-between text-xs font-bold text-[#121212]">
                     <span>{crusherProject.specifications[0]?.value || '350 Tons/Hr Processing'}</span>
                     <span className="group-hover:underline flex items-center gap-1">
-                      <span>View Crusher Page</span>
+                      <span>View {crusherProject.category}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -744,7 +744,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="space-y-3 text-[#121212]">
                 <h3 className="text-2xl font-extrabold">
-                  {farmProject.name} — Precision Horticulture
+                  {farmProject.name}
                 </h3>
                 <p className="text-xs text-[#121212]/80 leading-relaxed">
                   {farmProject.shortDescription}
@@ -861,13 +861,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => (onOpenBookCall ? onOpenBookCall() : onNavigate('/book-meeting'))}
               className="px-8 py-3.5 rounded-full bg-[#CBCEED] hover:bg-white text-[#121212] text-xs font-bold transition-all shadow-md cursor-pointer"
             >
-              Book a Call
+              {sections.ctaPrimaryLabel || 'Book a Call'}
             </button>
             <button
               onClick={() => onNavigate('/contact')}
               className="px-8 py-3.5 rounded-full border border-white/40 text-white text-xs font-bold hover:bg-white/10 transition-colors cursor-pointer"
             >
-              Contact Corporate Liaison
+              {sections.ctaSecondaryLabel || 'Contact Corporate Liaison'}
             </button>
           </div>
         </section>

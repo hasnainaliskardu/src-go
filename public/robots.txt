@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
-Sitemap: https://srs-co.vercel.app/sitemap.xml
+Sitemap: https://srspakistan.com/sitemap.xml

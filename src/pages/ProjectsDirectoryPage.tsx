@@ -14,6 +14,7 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
 }) => {
   const { siteData } = useSiteData();
   const projectsList = siteData.projects;
+  const sections = siteData.sections;
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
   const industries = [
@@ -44,13 +45,13 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
             <span className="text-[#121212] font-semibold">Projects</span>
           </div>
           <span className="text-sm font-bold uppercase tracking-widest text-[#717171]">
-            SRS Portfolio
+            {sections.projectsPageEyebrow}
           </span>
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#121212] mt-1">
-            Corporate Projects & Operations
+            {sections.projectsPageTitle}
           </h1>
           <p className="text-sm text-[#717171] mt-2 max-w-2xl leading-relaxed">
-            SRS Co. Private Limited drives national scale developments across six vital industries. Explore our active construction sites, industrial factories, agricultural centers, and high-altitude residencies.
+            {sections.projectsPageSubtitle}
           </p>
         </div>
 

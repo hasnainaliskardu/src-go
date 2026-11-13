@@ -164,6 +164,7 @@ export interface CompanyInfo {
   phone: string;
   whatsapp: string;
   email: string;
+  logoUrl?: string;
   foundedYear: number;
   activeProjects: number;
   totalProperties: number;
@@ -177,6 +178,8 @@ export interface SiteHeroConfig {
   heroSubtitle: string;
   heroTagline: string;
   circularBadgeText: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
   videoModalEyebrow: string;
   videoModalTitle: string;
   videoModalOverlayHeading: string;
@@ -185,11 +188,27 @@ export interface SiteHeroConfig {
   slides: HeroSlide[];
 }
 
+export interface SiteSeoConfig {
+  domain: string;
+  siteTitle: string;
+  metaDescription: string;
+  ogImage: string;
+}
+
 export interface HomeSectionsContent {
+  // Home: Divisions & Ventures section
+  divisionsEyebrow: string;
+  divisionsHeading: string;
+  divisionsDescription: string;
+  divisionsStatLabel: string;
+  divisionsStatDescription: string;
+  divisionsCtaLabel: string;
+  // Home: Mandate / About snippet
   mandateEyebrow: string;
   mandateHeading: string;
   mandateDescription: string;
   mandateCtaLabel: string;
+  // Home: Construction Spotlight
   constructionEyebrow: string;
   constructionTitle: string;
   constructionDescription: string;
@@ -199,6 +218,14 @@ export interface HomeSectionsContent {
   constructionStat2Label: string;
   constructionImage: string;
   constructionCtaLabel: string;
+  // Home: Real Estate Showcase
+  residentialsEyebrow: string;
+  residentialsHeading: string;
+  residentialsCtaLabel: string;
+  // Home: Industrial Operations heading
+  industrialEyebrow: string;
+  industrialHeading: string;
+  // Home: Why Choose SRS
   whyEyebrow: string;
   whyTitle: string;
   whyDescription: string;
@@ -207,9 +234,13 @@ export interface HomeSectionsContent {
   whyCard1Description: string;
   whyCard2Title: string;
   whyCard2Description: string;
+  // Home: Bottom CTA
   ctaEyebrow: string;
   ctaHeadline: string;
   ctaDescription: string;
+  ctaPrimaryLabel: string;
+  ctaSecondaryLabel: string;
+  // About Us Page
   aboutHeroBadge: string;
   aboutHeroHeadline: string;
   aboutHeroDescription: string;
@@ -218,13 +249,46 @@ export interface HomeSectionsContent {
   aboutMissionBody: string;
   aboutVisionTitle: string;
   aboutVisionBody: string;
+  aboutDivisionsEyebrow: string;
+  aboutDivisionsHeading: string;
+  aboutGovernanceEyebrow: string;
+  aboutGovernanceTitle: string;
   aboutGovernanceBody: string;
+  aboutCtaHeadline: string;
+  aboutCtaDescription: string;
+  aboutCtaPrimaryLabel: string;
+  aboutCtaSecondaryLabel: string;
+  // Contact Us Page
+  contactEyebrow: string;
+  contactHeadline: string;
+  contactDescription: string;
+  contactOfficeHeading: string;
+  contactBusinessHours: string;
+  contactWhatsappTitle: string;
+  contactWhatsappSubtitle: string;
+  contactSchedulerEyebrow: string;
+  contactSchedulerTitle: string;
+  contactSchedulerDescription: string;
+  contactSuccessTitle: string;
+  contactSuccessMessage: string;
+  // Properties, Projects & Meeting Pages
+  propertiesPageTitle: string;
+  propertiesPageSubtitle: string;
+  propertiesAvailableHeading: string;
+  propertiesUpcomingHeading: string;
+  projectsPageEyebrow: string;
+  projectsPageTitle: string;
+  projectsPageSubtitle: string;
+  meetingPageEyebrow: string;
+  meetingPageTitle: string;
+  meetingPageSubtitle: string;
 }
 
 export interface SiteContentData {
   companyInfo: CompanyInfo;
   hero: SiteHeroConfig;
   sections: HomeSectionsContent;
+  seo?: SiteSeoConfig;
   divisions: BusinessDivision[];
   projects: CorporateProject[];
   properties: Property[];

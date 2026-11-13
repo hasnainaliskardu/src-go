@@ -149,6 +149,29 @@ export const HeroMediaTab: React.FC<HeroMediaTabProps> = ({ hero, onSave }) => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-medium focus:outline-none focus:border-[#121212]"
             />
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Primary Hero Button</label>
+              <input
+                type="text"
+                value={draft.primaryCtaLabel || ''}
+                onChange={(e) => setDraft({ ...draft, primaryCtaLabel: e.target.value })}
+                placeholder="Explore All Projects"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-bold focus:outline-none focus:border-[#121212]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Secondary Hero Button</label>
+              <input
+                type="text"
+                value={draft.secondaryCtaLabel || ''}
+                onChange={(e) => setDraft({ ...draft, secondaryCtaLabel: e.target.value })}
+                placeholder="Book a Call"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-bold focus:outline-none focus:border-[#121212]"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Corporate Video Showcase Modal Config */}
