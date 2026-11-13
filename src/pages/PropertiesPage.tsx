@@ -14,7 +14,7 @@ import {
   Check,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
-import { MOCK_PROPERTIES } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 import { Property } from '../types';
 
 interface PropertiesPageProps {
@@ -26,6 +26,9 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   onSelectProperty,
   onNavigate,
 }) => {
+  const { siteData } = useSiteData();
+  const propertiesList = siteData.properties;
+
   // Filter States
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('All');
@@ -34,11 +37,14 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   const [priceRange, setPriceRange] = useState<'All' | 'under20k' | '20k-30k' | 'above30k'>('All');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [savedFavorites, setSavedFavorites] = useState<string[]>([]);
-  const [selectedMapProperty, setSelectedMapProperty] = useState<Property>(MOCK_PROPERTIES[0]);
+  const [selectedMapProperty, setSelectedMapProperty] = useState<Property>(propertiesList[0]);
+
+  const activeMapProperty =
+    propertiesList.find((p) => p.id === selectedMapProperty?.id) || propertiesList[0];
 
   // Filter Logic
   const filteredProperties = useMemo(() => {
-    return MOCK_PROPERTIES.filter((prop) => {
+    return propertiesList.filter((prop) => {
       // Search
       const matchesSearch =
         searchTerm === '' ||
@@ -71,7 +77,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
 
       return matchesSearch && matchesLocation && matchesType && matchesRooms && matchesPrice;
     });
-  }, [searchTerm, selectedLocation, selectedType, selectedRooms, priceRange]);
+  }, [propertiesList, searchTerm, selectedLocation, selectedType, selectedRooms, priceRange]);
 
   const toggleFavorite = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -294,7 +300,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
 
                 {/* Floating Interactive Map Price Markers */}
                 {filteredProperties.map((prop, idx) => {
-                  const isSelected = selectedMapProperty.id === prop.id;
+                  const isSelected = activeMapProperty?.id === prop.id;
                   // Calculate mock layout positions around the region
                   const positions = [
                     { top: '25%', left: '30%' },
@@ -331,72 +337,74 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
             </div>
 
             {/* Side Property Preview Card (Matching Screenshot 5) */}
-            <div className="lg:col-span-5 bg-white p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-neutral-200">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#717171]">
-                    Selected Residence
-                  </span>
-                  <div className="flex items-center gap-1 text-xs font-bold text-[#121212]">
-                    <Star className="w-3.5 h-3.5 fill-[#121212] text-[#121212]" />
-                    <span>{selectedMapProperty.rating}</span>
+            {activeMapProperty && (
+              <div className="lg:col-span-5 bg-white p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-neutral-200">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#717171]">
+                      Selected Residence
+                    </span>
+                    <div className="flex items-center gap-1 text-xs font-bold text-[#121212]">
+                      <Star className="w-3.5 h-3.5 fill-[#121212] text-[#121212]" />
+                      <span>{activeMapProperty.rating}</span>
+                    </div>
                   </div>
-                </div>
 
-                <div className="h-60 rounded-2xl overflow-hidden relative shadow-sm">
-                  <ImageWithFallback
-                    src={selectedMapProperty.images[0]}
-                    alt={selectedMapProperty.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#121212]">
-                    {selectedMapProperty.type}
+                  <div className="h-60 rounded-2xl overflow-hidden relative shadow-sm">
+                    <ImageWithFallback
+                      src={activeMapProperty.images[0]}
+                      alt={activeMapProperty.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#121212]">
+                      {activeMapProperty.type}
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <h3 className="text-2xl font-extrabold text-[#121212]">
-                    {selectedMapProperty.name}
-                  </h3>
-                  <p className="text-xs text-[#717171] mt-1 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#121212]" />
-                    <span>{selectedMapProperty.address}</span>
+                  <div>
+                    <h3 className="text-2xl font-extrabold text-[#121212]">
+                      {activeMapProperty.name}
+                    </h3>
+                    <p className="text-xs text-[#717171] mt-1 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#121212]" />
+                      <span>{activeMapProperty.address}</span>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-xs font-semibold text-[#121212] py-2 border-y border-neutral-100">
+                    <span>{activeMapProperty.bedrooms} Bedrooms</span>
+                    <span>·</span>
+                    <span>{activeMapProperty.bathrooms} Bathrooms</span>
+                    <span>·</span>
+                    <span>{activeMapProperty.areaSqm} m² ({activeMapProperty.areaSqFt} sq ft)</span>
+                  </div>
+
+                  <p className="text-xs text-[#717171] leading-relaxed line-clamp-3">
+                    {activeMapProperty.description}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-semibold text-[#121212] py-2 border-y border-neutral-100">
-                  <span>{selectedMapProperty.bedrooms} Bedrooms</span>
-                  <span>·</span>
-                  <span>{selectedMapProperty.bathrooms} Bathrooms</span>
-                  <span>·</span>
-                  <span>{selectedMapProperty.areaSqm} m² ({selectedMapProperty.areaSqFt} sq ft)</span>
+                <div className="pt-6 mt-6 border-t border-neutral-100 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-[#717171] block">
+                      Starting from
+                    </span>
+                    <span className="text-2xl font-extrabold text-[#121212]">
+                      ${activeMapProperty.pricePerNight}
+                      <span className="text-xs font-normal text-[#717171]"> / night</span>
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => onSelectProperty(activeMapProperty.slug)}
+                    className="px-6 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 transition-colors cursor-pointer flex items-center gap-2"
+                  >
+                    <span>Show details</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
                 </div>
-
-                <p className="text-xs text-[#717171] leading-relaxed line-clamp-3">
-                  {selectedMapProperty.description}
-                </p>
               </div>
-
-              <div className="pt-6 mt-6 border-t border-neutral-100 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-[#717171] block">
-                    Starting from
-                  </span>
-                  <span className="text-2xl font-extrabold text-[#121212]">
-                    ${selectedMapProperty.pricePerNight}
-                    <span className="text-xs font-normal text-[#717171]"> / night</span>
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => onSelectProperty(selectedMapProperty.slug)}
-                  className="px-6 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 transition-colors cursor-pointer flex items-center gap-2"
-                >
-                  <span>Show details</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         )}
 

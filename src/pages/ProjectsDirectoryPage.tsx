@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, MapPin, Building2, Factory, Sprout, Truck, Headphones, Building } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
-import { MOCK_CORPORATE_PROJECTS } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface ProjectsDirectoryPageProps {
   onNavigate: (path: string) => void;
@@ -12,6 +12,8 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
   onNavigate,
   onSelectProject,
 }) => {
+  const { siteData } = useSiteData();
+  const projectsList = siteData.projects;
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
   const industries = [
@@ -26,8 +28,8 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
 
   const filteredProjects =
     activeFilter === 'All'
-      ? MOCK_CORPORATE_PROJECTS
-      : MOCK_CORPORATE_PROJECTS.filter((p) => p.industry === activeFilter);
+      ? projectsList
+      : projectsList.filter((p) => p.industry === activeFilter);
 
   return (
     <div className="w-full bg-white text-[#121212] min-h-screen">
@@ -64,7 +66,7 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
                   : 'bg-neutral-100 text-[#717171] hover:text-[#121212] hover:bg-neutral-200'
               }`}
             >
-              {ind} {ind === 'All' ? `(${MOCK_CORPORATE_PROJECTS.length})` : ''}
+              {ind} {ind === 'All' ? `(${projectsList.length})` : ''}
             </button>
           ))}
         </div>

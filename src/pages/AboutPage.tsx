@@ -1,13 +1,16 @@
 import React from 'react';
 import { ArrowUpRight, Award, Compass, ShieldCheck, Leaf, Mountain, Sparkles, Building2, Factory, Sprout, Truck, Headphones } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
-import { SRS_COMPANY_INFO, BUSINESS_DIVISIONS } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+  const { siteData } = useSiteData();
+  const { sections, divisions, companyInfo } = siteData;
+
   return (
     <div className="w-full bg-white text-[#121212] min-h-screen">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-6 pb-20 space-y-20">
@@ -21,7 +24,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <span className="text-[#121212] font-semibold">About Us</span>
           </div>
           <span className="text-sm font-bold uppercase tracking-widest text-[#717171]">
-            About SRS Co. Private Limited
+            About {companyInfo.fullName}
           </span>
         </div>
 
@@ -29,8 +32,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <section className="relative w-full rounded-[32px] overflow-hidden min-h-[500px] flex flex-col justify-end p-8 sm:p-12 shadow-sm border border-neutral-100">
           <div className="absolute inset-0 z-0">
             <ImageWithFallback
-              src="/assets/images/project_construction_site_1794499939028.jpg"
-              alt="SRS Co. Private Limited Corporate Heritage"
+              src={sections.aboutHeroImage}
+              alt={`${companyInfo.fullName} Corporate Heritage`}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
@@ -38,13 +41,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
           <div className="relative z-10 text-white max-w-3xl space-y-4">
             <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold tracking-wide uppercase">
-              Incorporated · 2001 · Multi-Industry Group
+              {sections.aboutHeroBadge}
             </span>
             <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05]">
-              Building Opportunities. Creating Value. Shaping Tomorrow.
+              {sections.aboutHeroHeadline}
             </h1>
             <p className="text-sm sm:text-base text-white/85 leading-relaxed">
-              SRS Co. Private Limited operates as an integrated multi-industry group spanning Real Estate Development, Civil Construction, Heavy Pipe Extrusion, Precision Agribusiness, Industrial Mining & Crushing, and Global BPO Services across Pakistan.
+              {sections.aboutHeroDescription}
             </p>
           </div>
         </section>
@@ -55,9 +58,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <div className="w-12 h-12 rounded-2xl bg-[#121212] text-white flex items-center justify-center">
               <Compass className="w-6 h-6 stroke-[1.8]" />
             </div>
-            <h3 className="text-2xl font-extrabold text-[#121212]">Our Corporate Mission</h3>
+            <h3 className="text-2xl font-extrabold text-[#121212]">{sections.aboutMissionTitle}</h3>
             <p className="text-sm text-[#717171] leading-relaxed">
-              To deliver resilient, future-ready infrastructure and industrial excellence through ethical leadership, strict quality control, and localized socio-economic empowerment across all our operating business sectors.
+              {sections.aboutMissionBody}
             </p>
           </div>
 
@@ -65,26 +68,26 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <div className="w-12 h-12 rounded-2xl bg-[#121212] text-white flex items-center justify-center">
               <Mountain className="w-6 h-6 stroke-[1.8]" />
             </div>
-            <h3 className="text-2xl font-extrabold text-[#121212]">Our Group Vision</h3>
+            <h3 className="text-2xl font-extrabold text-[#121212]">{sections.aboutVisionTitle}</h3>
             <p className="text-sm text-[#121212]/85 leading-relaxed">
-              To be recognized nationally and internationally as Pakistan's most trusted, multi-industry corporate partner—setting benchmarks in sustainable construction, industrial manufacturing, and knowledge economy innovation.
+              {sections.aboutVisionBody}
             </p>
           </div>
         </section>
 
-        {/* Section 3: The 6 Operating Divisions */}
+        {/* Section 3: The Operating Divisions */}
         <section className="space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-[#717171]">
               Operational Scope
             </span>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#121212] tracking-tight">
-              Our 6 Business Divisions
+              Our {divisions.length} Business Divisions
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {BUSINESS_DIVISIONS.map((div) => (
+            {divisions.map((div) => (
               <div
                 key={div.id}
                 onClick={() => onNavigate(div.link)}
@@ -111,30 +114,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         {/* Section 4: Statistics Banner */}
         <section className="rounded-[28px] bg-[#CBCEED] p-10 sm:p-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-[#121212]">
-            <div>
-              <span className="text-4xl sm:text-6xl font-black block">6</span>
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 block">
-                Operating Sectors
-              </span>
-            </div>
-            <div>
-              <span className="text-4xl sm:text-6xl font-black block">8+</span>
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 block">
-                Flagship Projects
-              </span>
-            </div>
-            <div>
-              <span className="text-4xl sm:text-6xl font-black block">25+</span>
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 block">
-                Years of Track Record
-              </span>
-            </div>
-            <div>
-              <span className="text-4xl sm:text-6xl font-black block">15K+</span>
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 block">
-                Corporate Clients
-              </span>
-            </div>
+            {sections.whyStats.map((stat, idx) => (
+              <div key={idx}>
+                <span className="text-4xl sm:text-6xl font-black block">{stat.value}</span>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 block">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -148,7 +135,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               Commitment to Safety, Compliance, & Sustainability
             </h3>
             <p className="text-sm text-[#717171] leading-relaxed">
-              SRS Co. Private Limited operates with comprehensive statutory compliance under the Companies Act and relevant industry regulatory bodies. Our construction sites maintain strict OSHA-aligned HSE protocols, our pipe factory adheres to PSQCA standards, and our agricultural division prioritizes ecological water management.
+              {sections.aboutGovernanceBody}
             </p>
           </div>
         </section>

@@ -1,6 +1,17 @@
-import { Agent, Property, CorporateProject } from '../types';
+import {
+  Agent,
+  Property,
+  CorporateProject,
+  HeroSlide,
+  BusinessDivision,
+  CompanyInfo,
+  SiteHeroConfig,
+  HomeSectionsContent,
+  SiteContentData,
+  MeetingBooking,
+} from '../types';
 
-export const SRS_COMPANY_INFO = {
+export const SRS_COMPANY_INFO: CompanyInfo = {
   name: 'SRS',
   shortName: 'SRS Co.',
   fullName: 'SRS Co. Private Limited',
@@ -439,7 +450,7 @@ export const MOCK_PROPERTIES: Property[] = [
   },
 ];
 
-export const BUSINESS_DIVISIONS = [
+export const BUSINESS_DIVISIONS: BusinessDivision[] = [
   {
     id: 'div-real-estate',
     title: 'Real Estate & Property Development',
@@ -762,7 +773,7 @@ export const MOCK_CORPORATE_PROJECTS: CorporateProject[] = [
   },
 ];
 
-export const HERO_SLIDES = [
+export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'slide-1',
     headline: 'SRS Co. Private Limited',
@@ -824,4 +835,131 @@ export const HERO_SLIDES = [
     description: '24/7 enterprise customer support, workflow automation, and specialized IT managed solutions.',
   },
 ];
+
+export const AVAILABLE_SITE_IMAGES: { label: string; url: string; category: string }[] = [
+  { label: 'Modern Alpine Architecture (Hero)', url: '/assets/images/hero_modern_architecture_1794461372619.jpg', category: 'Real Estate' },
+  { label: 'Mountain Terrace Residency', url: '/assets/images/architecture_mountain_terrace_1794461397688.jpg', category: 'Real Estate' },
+  { label: 'Green Valley Residential', url: '/assets/images/architecture_green_valley_1794461373979.jpg', category: 'Real Estate' },
+  { label: 'Luxury Living Room Suite', url: '/assets/images/interior_luxury_living_1794461372943.jpg', category: 'Interiors' },
+  { label: 'Executive Bedroom Suite', url: '/assets/images/interior_bedroom_suite_1794461397484.jpg', category: 'Interiors' },
+  { label: 'Civil Construction Site', url: '/assets/images/project_construction_site_1794499939028.jpg', category: 'Construction' },
+  { label: 'HDPE & PVC Pipe Factory', url: '/assets/images/project_pipe_factory_1794499938023.jpg', category: 'Manufacturing' },
+  { label: 'SRS Farm Center Orchards', url: '/assets/images/project_farm_center_1794499938035.jpg', category: 'Agriculture' },
+  { label: 'Industrial Crusher Plant', url: '/assets/images/project_crusher_plant_1794499938479.jpg', category: 'Industrial' },
+  { label: 'BPO & Tech Operations Center', url: '/assets/images/project_bpo_tech_office_1794499938901.jpg', category: 'Technology' },
+  { label: 'Executive Portrait 1', url: '/assets/images/agent_portrait_male_senior_1794461395313.jpg', category: 'Team' },
+  { label: 'Executive Portrait 2', url: '/assets/images/agent_portrait_young_pro_1794461396092.jpg', category: 'Team' },
+  { label: 'Executive Portrait 3', url: '/assets/images/agent_portrait_executive_1794461373872.jpg', category: 'Team' },
+];
+
+export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
+  badgeText: 'Diversified Multi-Industry Group',
+  heroTitle: 'SRS',
+  heroSubtitle: 'SRS Co. Private Limited',
+  heroTagline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
+  circularBadgeText: 'SRS CO. · SHAPING TOMORROW ·',
+  videoModalEyebrow: 'Corporate Showcase',
+  videoModalTitle: 'SRS Co. Private Limited — Group Operations Reel',
+  videoModalOverlayHeading: 'Multi-Industry Corporate Architecture',
+  videoModalOverlaySubheading: 'Construction · Manufacturing · Agriculture · Real Estate · BPO Solutions',
+  videoModalImage: '/assets/images/project_construction_site_1794499939028.jpg',
+  slides: HERO_SLIDES,
+};
+
+export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
+  mandateEyebrow: 'Corporate Mandate',
+  mandateHeading: 'Quality\nIntegrity\nDiversified Growth',
+  mandateDescription:
+    "SRS Co. Private Limited is an established corporate group operating across vital sectors of Pakistan's economy. From executing high-rise civil construction and pioneering heavy industrial pipe extrusion, to modernizing commercial agriculture and delivering high-altitude luxury hospitality in Skardu, we build long-term value for clients, communities, and institutional partners.",
+  mandateCtaLabel: 'Discover Our History & Governance',
+  constructionEyebrow: 'Heavy Civil & Commercial Engineering',
+  constructionTitle: 'Construction Sites & Infrastructure',
+  constructionDescription:
+    'From commercial high-rise towers in Islamabad and Rawalpindi to mountain access civil works in Gilgit-Baltistan, our construction division handles turnkey design, procurement, structural engineering, and automated tower crane operations.',
+  constructionStat1Value: '1.8M+',
+  constructionStat1Label: 'Sq Ft Structural Framing',
+  constructionStat2Value: '14+',
+  constructionStat2Label: 'Active Sites Managed',
+  constructionImage: '/assets/images/project_construction_site_1794499939028.jpg',
+  constructionCtaLabel: 'Discover Construction Sites',
+  whyEyebrow: 'Institutional Reliability',
+  whyTitle: 'Why Choose SRS Co. Private Limited',
+  whyDescription:
+    'With over 25 years of multi-sector execution across Pakistan, our group combines localized engineering know-how with institutional capital governance, disciplined timelines, and sustainable stewardship.',
+  whyStats: [
+    { value: '6', label: 'Major Industries' },
+    { value: '8+', label: 'Flagship Projects' },
+    { value: '25+', label: 'Years of Experience' },
+    { value: '15K+', label: 'Satisfied Clients' },
+  ],
+  whyCard1Title: 'Regulatory Compliance',
+  whyCard1Description:
+    'Registered with SECP, PEC (Pakistan Engineering Council), and international quality assurance bodies.',
+  whyCard2Title: 'Turnkey Value Delivery',
+  whyCard2Description:
+    'Integrated supply chain utilizing in-house crushed aggregates and precision pipes to eliminate third-party delays.',
+  ctaEyebrow: "Let's Collaborate",
+  ctaHeadline: 'Ready to discuss your next construction, property, or industrial partnership?',
+  ctaDescription:
+    'Schedule an executive discussion with our directors in Islamabad or Skardu to explore commercial terms, off-plan residencies, or bulk procurement.',
+  aboutHeroBadge: 'Incorporated · 2001 · Multi-Industry Group',
+  aboutHeroHeadline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
+  aboutHeroDescription:
+    'SRS Co. Private Limited operates as an integrated multi-industry group spanning Real Estate Development, Civil Construction, Heavy Pipe Extrusion, Precision Agribusiness, Industrial Mining & Crushing, and Global BPO Services across Pakistan.',
+  aboutHeroImage: '/assets/images/project_construction_site_1794499939028.jpg',
+  aboutMissionTitle: 'Our Corporate Mission',
+  aboutMissionBody:
+    'To deliver resilient, future-ready infrastructure and industrial excellence through ethical leadership, strict quality control, and localized socio-economic empowerment across all our operating business sectors.',
+  aboutVisionTitle: 'Our Group Vision',
+  aboutVisionBody:
+    "To be recognized nationally and internationally as Pakistan's most trusted, multi-industry corporate partner—setting benchmarks in sustainable construction, industrial manufacturing, and knowledge economy innovation.",
+  aboutGovernanceBody:
+    'SRS Co. Private Limited operates with comprehensive statutory compliance under the Companies Act and relevant industry regulatory bodies. Our construction sites maintain strict OSHA-aligned HSE protocols, our pipe factory adheres to PSQCA standards, and our agricultural division prioritizes ecological water management.',
+};
+
+export const DEFAULT_SITE_CONTENT: SiteContentData = {
+  companyInfo: SRS_COMPANY_INFO,
+  hero: DEFAULT_HERO_CONFIG,
+  sections: DEFAULT_HOME_SECTIONS,
+  divisions: BUSINESS_DIVISIONS,
+  projects: MOCK_CORPORATE_PROJECTS,
+  properties: MOCK_PROPERTIES,
+  agents: MOCK_AGENTS,
+};
+
+export const DEFAULT_SAMPLE_BOOKINGS: MeetingBooking[] = [
+  {
+    id: 'SRS-CALL-842190',
+    fullName: 'Tariq Mahmood',
+    email: 'tariq.mahmood@buildcorp.pk',
+    phone: '+92 300 5129044',
+    companyName: 'Alpine Builders Consortium',
+    department: 'Civil Construction',
+    subject: 'Sub-contracting & Structural Framing Tender',
+    preferredDate: '2025-03-26',
+    preferredTime: '11:30 AM – 12:15 PM',
+    message: 'Requesting structural framing rate card and site engineering briefing for Islamabad sector F-7.',
+    createdAt: '2025-03-18',
+    status: 'Confirmed',
+    source: 'Book a Call',
+    channel: 'video',
+  },
+  {
+    id: 'SRS-MTG-391042',
+    fullName: 'Ayesha Siddiqui',
+    email: 'ayesha@investgb.com',
+    phone: '+92 321 9842211',
+    companyName: 'Karakoram Capital Partners',
+    department: 'Real Estate Residencies',
+    subject: 'Karakoram Residency Skardu Penthouse Allocation',
+    preferredDate: '2025-03-28',
+    preferredTime: '02:00 PM – 03:00 PM',
+    message: 'Interested in 3 off-plan mountain suites with annual yield management.',
+    createdAt: '2025-03-19',
+    status: 'Pending',
+    source: 'Book a Meeting',
+    channel: 'in_person',
+  },
+];
+
 

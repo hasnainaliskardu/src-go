@@ -16,7 +16,7 @@ import {
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
 import { GalleryModal } from '../components/modals/GalleryModal';
 import { CorporateProject } from '../types';
-import { MOCK_CORPORATE_PROJECTS } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface ProjectDetailPageProps {
   project: CorporateProject;
@@ -29,10 +29,11 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
   onNavigate,
   onBookMeeting,
 }) => {
+  const { siteData } = useSiteData();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  const relatedProjects = MOCK_CORPORATE_PROJECTS.filter((p) =>
+  const relatedProjects = siteData.projects.filter((p) =>
     project.relatedProjectSlugs.includes(p.slug)
   );
 

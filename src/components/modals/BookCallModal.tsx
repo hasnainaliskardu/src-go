@@ -21,7 +21,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
-import { MOCK_CORPORATE_PROJECTS } from '../../data/mockData';
+import { useSiteData } from '../../context/SiteDataContext';
 
 interface BookCallModalProps {
   isOpen: boolean;
@@ -34,6 +34,9 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   onClose,
   initialDepartment = 'Real Estate Residencies',
 }) => {
+  const { siteData, addBooking } = useSiteData();
+  const corporateProjects = siteData.projects;
+
   // Form State
   const [selectedDepartment, setSelectedDepartment] = useState(initialDepartment);
   const [selectedDate, setSelectedDate] = useState('2025-03-24');
@@ -95,16 +98,30 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const generatedRef = `SRS-CALL-${Math.floor(100000 + Math.random() * 900000)}`;
-      setBookingRef(generatedRef);
-      setIsSubmitting(false);
-      setIsSuccess(true);
-    }, 600);
+    const generatedRef = `SRS-CALL-${Math.floor(100000 + Math.random() * 900000)}`;
+    await addBooking({
+      id: generatedRef,
+      fullName,
+      email,
+      phone,
+      companyName: company,
+      department: selectedDepartment,
+      subject: notes ? notes.slice(0, 80) : `Executive Call — ${selectedDepartment}`,
+      preferredDate: selectedDate,
+      preferredTime: selectedTime,
+      message: notes,
+      status: 'Confirmed',
+      source: 'Book a Call',
+      channel: callChannel,
+    });
+
+    setBookingRef(generatedRef);
+    setIsSubmitting(false);
+    setIsSuccess(true);
   };
 
   const handleDownloadICS = () => {
@@ -451,7 +468,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                     <span className="text-[11px] text-[#717171]">Active Operations</span>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
-                    {MOCK_CORPORATE_PROJECTS.slice(0, 3).map((proj) => (
+                    {corporateProjects.slice(0, 3).map((proj) => (
                       <div
                         key={proj.id}
                         onClick={() => setSelectedDepartment(proj.category)}
@@ -470,12 +487,12 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                       className="h-16 rounded-xl overflow-hidden cursor-pointer shadow-sm relative group bg-neutral-900"
                     >
                       <ImageWithFallback
-                        src={MOCK_CORPORATE_PROJECTS[3]?.image || '/assets/images/project_construction_site_1794499939028.jpg'}
+                        src={corporateProjects[3]?.image || '/assets/images/project_construction_site_1794499939028.jpg'}
                         alt="More SRS projects"
                         className="w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform"
                       />
                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-extrabold text-sm">
-                        +8 More
+                        +{corporateProjects.length} More
                       </div>
                     </div>
                   </div>

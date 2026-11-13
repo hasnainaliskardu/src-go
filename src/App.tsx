@@ -5,24 +5,49 @@ import { HomePage } from './pages/HomePage';
 import { PropertiesPage } from './pages/PropertiesPage';
 import { PropertyDetailsPage } from './pages/PropertyDetailsPage';
 import { CheckoutPage } from './pages/CheckoutPage';
-import { AgentsPage } from './pages/AgentsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { ProjectsDirectoryPage } from './pages/ProjectsDirectoryPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { BookMeetingPage } from './pages/BookMeetingPage';
+import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AuthModal } from './components/modals/AuthModal';
 import { BookingSuccessModal } from './components/modals/BookingSuccessModal';
 import { BookCallModal } from './components/modals/BookCallModal';
-import { MOCK_PROPERTIES, MOCK_CORPORATE_PROJECTS } from './data/mockData';
+import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
+import { MOCK_PROPERTIES } from './data/mockData';
 import { BookingDetails, ConfirmedReservation, UserProfile } from './types';
 
-export default function App() {
-  const [currentPath, setCurrentPath] = useState<string>('/');
-  const [selectedPropertySlug, setSelectedPropertySlug] = useState<string>('786-sw-123th-ave');
-  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string>('construction');
-  const [meetingDepartment, setMeetingDepartment] = useState<string>('General Business Enquiry');
+function normalizeRoutePath(raw: string): string {
+  const withoutQuery = raw.split('?')[0].trim();
+  if (!withoutQuery || withoutQuery === '/') return '/';
+  const withLeadingSlash = withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`;
+  return withLeadingSlash.replace(/\/+$/, '') || '/';
+}
+
+function resolvePathFromLocation(): string {
+  if (typeof window === 'undefined') return '/';
+  const hash = window.location.hash;
+  if (hash && hash.startsWith('#/')) {
+    return normalizeRoutePath(hash.slice(1));
+  }
+  return normalizeRoutePath(window.location.pathname);
+}
+
+function AppContent() {
+  const { siteData } = useSiteData();
+  const properties = siteData.properties;
+  const projects = siteData.projects;
+
+  const [currentPath, setCurrentPath] = useState<string>(() => resolvePathFromLocation());
+  const [selectedPropertySlug, setSelectedPropertySlug] = useState<string>(
+    () => properties[0]?.slug || MOCK_PROPERTIES[0].slug
+  );
+  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string>(
+    () => projects[0]?.slug || 'construction'
+  );
+  const [meetingDepartment] = useState<string>('General Business Enquiry');
   const [isBookCallModalOpen, setIsBookCallModalOpen] = useState(false);
   const [bookCallDepartment, setBookCallDepartment] = useState('Real Estate Residencies');
 
@@ -34,22 +59,23 @@ export default function App() {
   };
 
   // Active booking for checkout flow
-  const defaultProperty = MOCK_PROPERTIES[0];
+  const fallbackProperty = properties[0] || MOCK_PROPERTIES[0];
+  const fallbackUnit = fallbackProperty.units[0] || MOCK_PROPERTIES[0].units[0];
   const [activeBooking, setActiveBooking] = useState<BookingDetails>({
-    propertyId: defaultProperty.id,
-    propertyName: defaultProperty.name,
-    propertyAddress: defaultProperty.address,
-    propertyImage: defaultProperty.images[0],
-    unitId: defaultProperty.units[0].id,
-    unitName: defaultProperty.units[0].name,
+    propertyId: fallbackProperty.id,
+    propertyName: fallbackProperty.name,
+    propertyAddress: fallbackProperty.address,
+    propertyImage: fallbackProperty.images[0] || '',
+    unitId: fallbackUnit.id,
+    unitName: fallbackUnit.name,
     checkIn: '2025-03-20',
     checkOut: '2025-03-28',
     nights: 8,
     guests: 2,
-    nightlyRate: defaultProperty.units[0].pricePerNight,
+    nightlyRate: fallbackUnit.pricePerNight,
     subtotal: 630,
     weeklyDiscount: 75.6,
-    cleaningFee: defaultProperty.cleaningFee,
+    cleaningFee: fallbackProperty.cleaningFee,
     taxes: 69.3,
     total: 708.7,
     paymentOption: 'full',
@@ -63,27 +89,26 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-    // Default demo profile
     return {
       name: 'Hasnain Ali',
       email: 'hasnainaliskardu@gmail.com',
       reservations: [
         {
           bookingId: 'SRC-RES-786402',
-          propertyId: defaultProperty.id,
-          propertyName: defaultProperty.name,
-          propertyAddress: defaultProperty.address,
-          propertyImage: defaultProperty.images[0],
-          unitId: 'apt-4043',
-          unitName: 'Apt 4043',
+          propertyId: fallbackProperty.id,
+          propertyName: fallbackProperty.name,
+          propertyAddress: fallbackProperty.address,
+          propertyImage: fallbackProperty.images[0] || '',
+          unitId: fallbackUnit.id,
+          unitName: fallbackUnit.name,
           checkIn: '2025-03-20',
           checkOut: '2025-03-28',
           nights: 8,
           guests: 2,
-          nightlyRate: 75,
+          nightlyRate: fallbackUnit.pricePerNight,
           subtotal: 630,
           weeklyDiscount: 75.6,
-          cleaningFee: 85,
+          cleaningFee: fallbackProperty.cleaningFee,
           taxes: 69.3,
           total: 708.7,
           paymentOption: 'full',
@@ -101,19 +126,18 @@ export default function App() {
   const [confirmedReservation, setConfirmedReservation] = useState<ConfirmedReservation | null>(null);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
-  // Sync route on mount / popstate
+  // Sync route on popstate & hashchange (supports direct /admin and /#/admin)
   useEffect(() => {
-    const handlePopState = () => {
-      const hash = window.location.hash.replace('#', '') || '/';
-      setCurrentPath(hash);
+    const syncFromLocation = () => {
+      setCurrentPath(resolvePathFromLocation());
     };
 
-    if (window.location.hash) {
-      setCurrentPath(window.location.hash.replace('#', ''));
-    }
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   // Save user profile changes to localStorage
@@ -126,8 +150,11 @@ export default function App() {
   }, [user]);
 
   const navigateTo = (path: string) => {
-    setCurrentPath(path);
-    window.location.hash = path;
+    const normalized = normalizeRoutePath(path);
+    setCurrentPath(normalized);
+    if (window.location.pathname !== normalized || window.location.hash) {
+      window.history.pushState({}, '', normalized);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -158,9 +185,19 @@ export default function App() {
     setIsSuccessModalOpen(true);
   };
 
-  // Find currently viewed property
+  // Dedicated full-screen Admin Dashboard at /admin (and /#/admin)
+  if (currentPath === '/admin') {
+    return <AdminPage onNavigate={navigateTo} />;
+  }
+
+  // Resolve active property by URL slug first, then selected slug, then first property
+  const urlPropertySlug = currentPath.startsWith('/property/')
+    ? currentPath.replace('/property/', '').split('?')[0]
+    : selectedPropertySlug;
   const currentProperty =
-    MOCK_PROPERTIES.find((p) => p.slug === selectedPropertySlug) || MOCK_PROPERTIES[0];
+    properties.find((p) => p.slug === urlPropertySlug) ||
+    properties.find((p) => p.slug === selectedPropertySlug) ||
+    properties[0];
 
   // Route Rendering
   const renderCurrentPage = () => {
@@ -187,12 +224,17 @@ export default function App() {
     if (currentPath.startsWith('/projects/')) {
       const projectSlug = currentPath.replace('/projects/', '').split('?')[0];
       const matched =
-        MOCK_CORPORATE_PROJECTS.find((p) => p.slug === projectSlug) ||
-        MOCK_CORPORATE_PROJECTS.find((p) => p.slug === selectedProjectSlug) ||
-        MOCK_CORPORATE_PROJECTS[0];
+        projects.find((p) => p.slug === projectSlug) ||
+        projects.find((p) => p.slug === selectedProjectSlug) ||
+        projects[0];
+
+      if (!matched) {
+        return <NotFoundPage onNavigateHome={() => navigateTo('/')} />;
+      }
 
       return (
         <ProjectDetailPage
+          key={matched.id}
           project={matched}
           onNavigate={navigateTo}
           onBookMeeting={(dept) => {
@@ -221,8 +263,12 @@ export default function App() {
     }
 
     if (currentPath.startsWith('/property/')) {
+      if (!currentProperty) {
+        return <NotFoundPage onNavigateHome={() => navigateTo('/')} />;
+      }
       return (
         <PropertyDetailsPage
+          key={currentProperty.id}
           property={currentProperty}
           onNavigate={navigateTo}
           onProceedToCheckout={handleProceedToCheckout}
@@ -241,7 +287,6 @@ export default function App() {
     }
 
     if (currentPath === '/agents') {
-      // Directs gracefully to Book a Meeting
       return (
         <BookMeetingPage
           onNavigate={navigateTo}
@@ -310,5 +355,13 @@ export default function App() {
         onViewReservations={() => setIsAuthModalOpen(true)}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteDataProvider>
+      <AppContent />
+    </SiteDataProvider>
   );
 }

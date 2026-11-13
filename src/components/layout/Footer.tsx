@@ -1,13 +1,16 @@
 import React from 'react';
 import { ArrowUpRight, Instagram, Facebook, MessageCircle, Mail, MapPin, Building2 } from 'lucide-react';
-import { SRS_COMPANY_INFO, MOCK_CORPORATE_PROJECTS } from '../../data/mockData';
+import { useSiteData } from '../../context/SiteDataContext';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
   onOpenBookCall?: (dept?: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const { siteData } = useSiteData();
+  const { companyInfo, projects } = siteData;
+
   return (
     <footer className="w-full bg-white text-[#121212] border-t border-neutral-200/80 pt-16 pb-12 mt-20">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
@@ -40,12 +43,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) =>
             </div>
 
             <p className="text-xs leading-relaxed text-[#717171] max-w-sm">
-              SRS Co. Private Limited is a diversified multi-industry corporate group operating across Real Estate Development, Civil Construction, Heavy Pipe Manufacturing, Agribusiness, Industrial Crushing Plants, and Global BPO Technology Solutions.
+              {companyInfo.description}
             </p>
 
             <div className="flex items-start gap-2 text-xs text-[#717171] pt-1">
               <MapPin className="w-4 h-4 text-[#121212] shrink-0 mt-0.5" />
-              <span>{SRS_COMPANY_INFO.address}</span>
+              <span>{companyInfo.address}</span>
             </div>
           </div>
 
@@ -98,13 +101,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) =>
             </ul>
           </div>
 
-          {/* Column 3: Corporate Projects (All 8) */}
+          {/* Column 3: Corporate Projects */}
           <div className="md:col-span-3">
             <h4 className="text-xs font-bold uppercase tracking-widest text-[#121212] mb-4">
               Corporate Projects
             </h4>
             <ul className="space-y-2 text-xs text-[#717171]">
-              {MOCK_CORPORATE_PROJECTS.map((proj) => (
+              {projects.map((proj) => (
                 <li key={proj.id}>
                   <button
                     onClick={() => onNavigate(`/projects/${proj.slug}`)}
@@ -124,18 +127,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBookCall }) =>
             </h4>
             <div className="space-y-2.5 text-xs">
               <a
-                href={`mailto:${SRS_COMPANY_INFO.email}`}
+                href={`mailto:${companyInfo.email}`}
                 className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/40 border border-neutral-100 transition-colors group"
               >
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#121212]" />
-                  <span className="font-semibold text-[#121212]">{SRS_COMPANY_INFO.email}</span>
+                  <span className="font-semibold text-[#121212]">{companyInfo.email}</span>
                 </div>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#717171] group-hover:text-[#121212]" />
               </a>
 
               <a
-                href={`https://wa.me/${SRS_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${companyInfo.whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-between p-3 rounded-2xl bg-neutral-50 hover:bg-[#CBCEED]/40 border border-neutral-100 transition-colors group"

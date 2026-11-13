@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Phone, Mail, Award, CheckCircle2, X } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
-import { MOCK_AGENTS } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 import { Agent } from '../types';
 
 interface AgentsPageProps {
@@ -9,12 +9,14 @@ interface AgentsPageProps {
 }
 
 export const AgentsPage: React.FC<AgentsPageProps> = ({ onNavigate }) => {
+  const { siteData } = useSiteData();
+  const agentsList = siteData.agents;
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [consultationSent, setConsultationSent] = useState(false);
 
-  const agent1 = MOCK_AGENTS[0]; // Albert Flores
-  const agent2 = MOCK_AGENTS[1]; // Ronald Richards
-  const agent3 = MOCK_AGENTS[2]; // Kathryn Murphy
+  const agent1 = agentsList[0]; // Albert Flores
+  const agent2 = agentsList[1] || agentsList[0]; // Ronald Richards
+  const agent3 = agentsList[2] || agentsList[0]; // Kathryn Murphy
 
   const handleBookConsultation = (e: React.FormEvent) => {
     e.preventDefault();

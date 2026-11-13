@@ -128,6 +128,105 @@ export interface MeetingBooking {
   preferredTime: string;
   message?: string;
   createdAt: string;
-  status: 'Confirmed' | 'Pending';
+  status: 'Confirmed' | 'Pending' | 'Completed' | 'Cancelled';
+  source?: 'Book a Call' | 'Book a Meeting' | 'Contact Inquiry';
+  channel?: 'video' | 'phone' | 'in_person';
 }
 
+export interface HeroSlide {
+  id: string;
+  headline: string;
+  subtitle: string;
+  industry: string;
+  image: string;
+  projectLink: string;
+  projectTitle: string;
+  description: string;
+}
+
+export interface BusinessDivision {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  image: string;
+  projectCount: string;
+  link: string;
+}
+
+export interface CompanyInfo {
+  name: string;
+  shortName: string;
+  fullName: string;
+  tagline: string;
+  description: string;
+  address: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  foundedYear: number;
+  activeProjects: number;
+  totalProperties: number;
+  happyClients: number;
+  yearsExperience: number;
+}
+
+export interface SiteHeroConfig {
+  badgeText: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroTagline: string;
+  circularBadgeText: string;
+  videoModalEyebrow: string;
+  videoModalTitle: string;
+  videoModalOverlayHeading: string;
+  videoModalOverlaySubheading: string;
+  videoModalImage: string;
+  slides: HeroSlide[];
+}
+
+export interface HomeSectionsContent {
+  mandateEyebrow: string;
+  mandateHeading: string;
+  mandateDescription: string;
+  mandateCtaLabel: string;
+  constructionEyebrow: string;
+  constructionTitle: string;
+  constructionDescription: string;
+  constructionStat1Value: string;
+  constructionStat1Label: string;
+  constructionStat2Value: string;
+  constructionStat2Label: string;
+  constructionImage: string;
+  constructionCtaLabel: string;
+  whyEyebrow: string;
+  whyTitle: string;
+  whyDescription: string;
+  whyStats: { value: string; label: string }[];
+  whyCard1Title: string;
+  whyCard1Description: string;
+  whyCard2Title: string;
+  whyCard2Description: string;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaDescription: string;
+  aboutHeroBadge: string;
+  aboutHeroHeadline: string;
+  aboutHeroDescription: string;
+  aboutHeroImage: string;
+  aboutMissionTitle: string;
+  aboutMissionBody: string;
+  aboutVisionTitle: string;
+  aboutVisionBody: string;
+  aboutGovernanceBody: string;
+}
+
+export interface SiteContentData {
+  companyInfo: CompanyInfo;
+  hero: SiteHeroConfig;
+  sections: HomeSectionsContent;
+  divisions: BusinessDivision[];
+  projects: CorporateProject[];
+  properties: Property[];
+  agents: Agent[];
+}

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, MessageCircle, Send, CheckCircle2, Clock, Building2 } from 'lucide-react';
-import { SRS_COMPANY_INFO } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
+  const { siteData, addBooking } = useSiteData();
+  const companyInfo = siteData.companyInfo;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -26,18 +28,30 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
     'Harmayun Z Optimum Solution BPO',
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setMessage('');
-    }, 800);
+    await addBooking({
+      fullName: name,
+      email,
+      phone,
+      department: division,
+      subject,
+      preferredDate: new Date().toISOString().split('T')[0],
+      preferredTime: 'Contact Inquiry',
+      message,
+      status: 'Pending',
+      source: 'Contact Inquiry',
+      channel: 'in_person',
+    });
+
+    setIsSubmitting(false);
+    setIsSuccess(true);
+    setName('');
+    setEmail('');
+    setPhone('');
+    setMessage('');
   };
 
   return (
@@ -76,7 +90,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <div>
                     <span className="font-bold text-[#121212] block">Principal Office</span>
                     <span className="text-[#717171] leading-relaxed">
-                      {SRS_COMPANY_INFO.address}
+                      {companyInfo.address}
                     </span>
                   </div>
                 </div>
@@ -86,10 +100,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <div>
                     <span className="font-bold text-[#121212] block">Direct Board Line</span>
                     <a
-                      href={`tel:${SRS_COMPANY_INFO.phone}`}
+                      href={`tel:${companyInfo.phone}`}
                       className="text-[#717171] hover:text-[#121212]"
                     >
-                      {SRS_COMPANY_INFO.phone}
+                      {companyInfo.phone}
                     </a>
                   </div>
                 </div>
@@ -99,10 +113,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <div>
                     <span className="font-bold text-[#121212] block">Executive Secretariat</span>
                     <a
-                      href={`mailto:${SRS_COMPANY_INFO.email}`}
+                      href={`mailto:${companyInfo.email}`}
                       className="text-[#717171] hover:text-[#121212]"
                     >
-                      {SRS_COMPANY_INFO.email}
+                      {companyInfo.email}
                     </a>
                   </div>
                 </div>
@@ -120,7 +134,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
               {/* Direct WhatsApp Pill Card */}
               <a
-                href={`https://wa.me/${SRS_COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${companyInfo.whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="p-4 rounded-2xl bg-[#CBCEED]/40 border border-[#CBCEED] flex items-center justify-between text-[#121212] hover:bg-[#CBCEED]/60 transition-colors group block"

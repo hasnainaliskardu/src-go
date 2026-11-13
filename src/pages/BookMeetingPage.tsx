@@ -14,7 +14,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { MeetingBooking } from '../types';
-import { SRS_COMPANY_INFO } from '../data/mockData';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface BookMeetingPageProps {
   onNavigate: (path: string) => void;
@@ -25,6 +25,7 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
   onNavigate,
   preselectedDepartment = 'General Business Enquiry',
 }) => {
+  const { addBooking } = useSiteData();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -57,28 +58,28 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
     '05:00 PM – 06:00 PM',
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      const newBooking: MeetingBooking = {
-        id: `SRS-MTG-${Math.floor(100000 + Math.random() * 900000)}`,
-        fullName,
-        email,
-        phone,
-        companyName,
-        department,
-        subject,
-        preferredDate,
-        preferredTime,
-        message,
-        createdAt: new Date().toISOString().split('T')[0],
-        status: 'Confirmed',
-      };
-      setConfirmedBooking(newBooking);
-    }, 800);
+    const created = await addBooking({
+      id: `SRS-MTG-${Math.floor(100000 + Math.random() * 900000)}`,
+      fullName,
+      email,
+      phone,
+      companyName,
+      department,
+      subject,
+      preferredDate,
+      preferredTime,
+      message,
+      status: 'Confirmed',
+      source: 'Book a Meeting',
+      channel: meetingMode === 'virtual' ? 'video' : 'in_person',
+    });
+
+    setIsSubmitting(false);
+    setConfirmedBooking(created);
   };
 
   return (
