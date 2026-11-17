@@ -18,38 +18,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Left Column: Brand & Bio */}
           <div className="md:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              {companyInfo.logoUrl ? (
-                <img
-                  src={companyInfo.logoUrl}
-                  alt={companyInfo.fullName}
-                  className="h-10 w-auto max-w-[180px] object-contain"
-                />
-              ) : (
-                <>
-                  <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      className="w-4 h-4 text-white"
-                    >
-                      <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                      <line x1="12" y1="22" x2="12" y2="15.5" />
-                      <polyline points="22 8.5 12 15.5 2 8.5" />
-                      <line x1="12" y1="2" x2="12" y2="8.5" />
-                    </svg>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
-                      {companyInfo.name || 'SRS'}
-                    </span>
-                    <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
-                      Co. Private Limited
-                    </span>
-                  </div>
-                </>
-              )}
+              <img
+                src={companyInfo.logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+                alt={companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
+                className="h-16 sm:h-20 w-auto max-w-[220px] object-contain"
+              />
             </div>
 
             <p className="text-xs leading-relaxed text-[#717171] max-w-sm">
@@ -183,7 +156,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom Bar with SkarduX Watermark */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#717171]">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p>© 2026 SRS Co. Private Limited. All Rights Reserved. SECP Registered.</p>
+            <p>© 2026 {companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}. All Rights Reserved. SECP Registered.</p>
             <span className="hidden sm:inline text-neutral-300">|</span>
             <div className="flex items-center gap-1.5">
               <span>Crafted & Engineered by</span>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Save, Check } from 'lucide-react';
 import { HomeSectionsContent, CompanyInfo } from '../../types';
+import { OFFICIAL_SRS_LOGO_URL } from '../../data/mockData';
 import { ImagePickerField } from './ImagePickerField';
 
 interface SectionsCompanyTabProps {
@@ -104,10 +105,12 @@ export const SectionsCompanyTab: React.FC<SectionsCompanyTabProps> = ({
 
             <ImagePickerField
               label="Primary Brand Logo (PNG / SVG)"
-              value={compDraft.logoUrl || ''}
+              value={compDraft.logoUrl || OFFICIAL_SRS_LOGO_URL}
               onChange={(url) => setCompDraft({ ...compDraft, logoUrl: url })}
               preserveTransparency={true}
               allowClear={true}
+              defaultResetValue={OFFICIAL_SRS_LOGO_URL}
+              clearLabel="Restore Official SRS Logo"
               hideLibrary={true}
               accept=".png,.svg,.webp,.jpg,.jpeg,image/png,image/svg+xml,image/webp,image/jpeg"
               helperText="Transparent PNG supported"
@@ -115,17 +118,11 @@ export const SectionsCompanyTab: React.FC<SectionsCompanyTabProps> = ({
 
             <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
               <span className="text-[11px] font-bold text-[#717171]">Live Header Preview:</span>
-              {compDraft.logoUrl ? (
-                <img
-                  src={compDraft.logoUrl}
-                  alt={compDraft.fullName}
-                  className="h-9 w-auto max-w-[160px] object-contain"
-                />
-              ) : (
-                <span className="text-xs font-extrabold text-[#121212]">
-                  {compDraft.name || 'SRS'} · {compDraft.shortName || 'SRS Co.'} (Monogram)
-                </span>
-              )}
+              <img
+                src={compDraft.logoUrl || OFFICIAL_SRS_LOGO_URL}
+                alt={compDraft.fullName}
+                className="h-12 w-auto max-w-[170px] object-contain"
+              />
             </div>
           </div>
 

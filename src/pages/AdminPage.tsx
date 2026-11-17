@@ -106,40 +106,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         <div className="max-w-[1400px] w-full mx-auto flex items-center justify-between">
           <button
             onClick={() => onNavigate('/')}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-3 cursor-pointer group"
           >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={siteData.companyInfo.fullName}
-                className="h-9 sm:h-10 w-auto max-w-[170px] object-contain"
-              />
-            ) : (
-              <>
-                <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    className="w-4 h-4 text-white"
-                  >
-                    <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                    <line x1="12" y1="22" x2="12" y2="15.5" />
-                    <polyline points="22 8.5 12 15.5 2 8.5" />
-                    <line x1="12" y1="2" x2="12" y2="8.5" />
-                  </svg>
-                </div>
-                <div className="text-left">
-                  <span className="text-lg font-extrabold tracking-tight text-[#121212] block leading-none">
-                    {siteData.companyInfo.name || 'SRS'}
-                  </span>
-                  <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase">
-                    CMS Admin Portal
-                  </span>
-                </div>
-              </>
-            )}
+            <img
+              src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+              alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
+              className="h-12 sm:h-14 w-auto max-w-[180px] object-contain"
+            />
+            <span className="hidden sm:inline-block text-[10px] font-bold tracking-widest text-[#717171] uppercase border-l border-neutral-200 pl-3">
+              CMS Admin Portal
+            </span>
           </button>
 
           <button
@@ -244,7 +220,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         </div>
 
         <div className="text-center text-[11px] text-[#717171]">
-          SRS Co. Private Limited · srspakistan.com · Content Management System
+          {siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'} · srspakistan.com · Content Management System
         </div>
       </div>
     );
@@ -269,39 +245,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       <aside className="hidden lg:flex w-64 bg-white border-r border-neutral-200 flex-col justify-between sticky top-0 h-screen shrink-0">
         <div className="p-5 space-y-6">
           {/* Brand Lockup */}
-          <div className="flex items-center gap-2.5 px-2">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={siteData.companyInfo.fullName}
-                className="h-9 w-auto max-w-[165px] object-contain"
-              />
-            ) : (
-              <>
-                <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    className="w-4 h-4 text-white"
-                  >
-                    <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                    <line x1="12" y1="22" x2="12" y2="15.5" />
-                    <polyline points="22 8.5 12 15.5 2 8.5" />
-                    <line x1="12" y1="2" x2="12" y2="8.5" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="text-base font-extrabold tracking-tight text-[#121212] block leading-none">
-                    SRS Admin
-                  </span>
-                  <span className="text-[10px] font-bold tracking-wider text-[#717171] uppercase">
-                    CMS Workspace
-                  </span>
-                </div>
-              </>
-            )}
+          <div className="flex items-center gap-3 px-2">
+            <img
+              src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+              alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
+              className="h-12 w-auto max-w-[140px] object-contain"
+            />
+            <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight">
+              CMS
+              <br />
+              Admin
+            </span>
           </div>
 
           {/* Navigation Menu */}
@@ -362,15 +316,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           <div className="w-72 bg-white h-full p-5 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                {logoUrl ? (
-                  <img
-                    src={logoUrl}
-                    alt={siteData.companyInfo.fullName}
-                    className="h-8 w-auto max-w-[140px] object-contain"
-                  />
-                ) : (
-                  <span className="text-lg font-extrabold text-[#121212]">SRS Admin</span>
-                )}
+                <img
+                  src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+                  alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
+                  className="h-11 w-auto max-w-[150px] object-contain"
+                />
                 <button
                   onClick={() => setMobileNavOpen(false)}
                   className="p-2 rounded-full hover:bg-neutral-100 cursor-pointer"

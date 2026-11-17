@@ -182,9 +182,36 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           {/* Center Title & Corporate Tagline */}
           <div className="relative z-10 text-center text-white my-auto py-10">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold tracking-widest uppercase mb-4">
-              {hero.badgeText}
-            </span>
+            <div className="flex flex-col items-center mb-3">
+              <svg
+                viewBox="0 0 120 68"
+                className="w-16 sm:w-20 h-auto mb-2.5 drop-shadow-[0_4px_14px_rgba(201,167,75,0.45)]"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M60 4 L62 10 L68 10 L63 14 L65 20 L60 16 L55 20 L57 14 L52 10 L58 10 Z"
+                  fill="#D4AF37"
+                />
+                <circle cx="24" cy="22" r="3" fill="#D4AF37" />
+                <circle cx="40" cy="14" r="3" fill="#D4AF37" />
+                <circle cx="80" cy="14" r="3" fill="#D4AF37" />
+                <circle cx="96" cy="22" r="3" fill="#D4AF37" />
+                <path
+                  d="M22 28 C34 40 42 40 42 20 C48 34 54 34 60 22 C66 34 72 34 78 20 C78 40 86 40 98 28 L91 54 C72 48 48 48 29 54 Z"
+                  fill="#C9A74B"
+                />
+                <path
+                  d="M31 58 C48 52 72 52 89 58"
+                  stroke="#F3DF9C"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="inline-block px-4 py-1.5 rounded-full bg-black/40 border border-[#C9A74B]/55 backdrop-blur-md text-[11px] font-bold tracking-widest uppercase text-[#F3DF9C]">
+                {hero.badgeText}
+              </span>
+            </div>
             <h1 className="text-6xl sm:text-8xl lg:text-[116px] font-black tracking-tight leading-none drop-shadow-md select-none">
               {hero.heroTitle}
             </h1>

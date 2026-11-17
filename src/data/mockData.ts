@@ -12,18 +12,20 @@ import {
   MeetingBooking,
 } from '../types';
 
+export const OFFICIAL_SRS_LOGO_URL = '/assets/aistudio/SRS_logo_5af24125.png';
+
 export const SRS_COMPANY_INFO: CompanyInfo = {
   name: 'SRS',
-  shortName: 'SRS Co.',
-  fullName: 'SRS Co. Private Limited',
+  shortName: 'SRS & Co (Pvt) Ltd',
+  fullName: 'SRS & Co (Pvt) Ltd',
   tagline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
   description:
-    'SRS Co. Private Limited is a diversified multi-industry corporate conglomerate with established operational leadership across Real Estate, Civil Construction, Industrial Pipe Manufacturing, Modern Agriculture, Crushing Plants, and Global BPO Technology Services.',
+    'SRS & Co (Pvt) Ltd is a diversified multi-industry corporate conglomerate with established operational leadership across Real Estate, Civil Construction, Industrial Pipe Manufacturing, Modern Agriculture, Crushing Plants, and Global BPO Technology Services.',
   address: 'Corporate Headquarters: Blue Area, Islamabad & Regional Offices in Rawalpindi & Skardu, Pakistan',
   phone: '+92 51 8443900',
   whatsapp: '+92 300 8594123',
   email: 'info@srspakistan.com',
-  logoUrl: '',
+  logoUrl: OFFICIAL_SRS_LOGO_URL,
   foundedYear: 2001,
   activeProjects: 8,
   totalProperties: 1247,
@@ -839,6 +841,7 @@ export const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export const AVAILABLE_SITE_IMAGES: { label: string; url: string; category: string }[] = [
+  { label: 'Official SRS & Co (Pvt) Ltd Brand Logo', url: '/assets/aistudio/SRS_logo_5af24125.png', category: 'Branding' },
   { label: 'Modern Alpine Architecture (Hero)', url: '/assets/images/hero_modern_architecture_1794461372619.jpg', category: 'Real Estate' },
   { label: 'Mountain Terrace Residency', url: '/assets/images/architecture_mountain_terrace_1794461397688.jpg', category: 'Real Estate' },
   { label: 'Green Valley Residential', url: '/assets/images/architecture_green_valley_1794461373979.jpg', category: 'Real Estate' },
@@ -857,13 +860,13 @@ export const AVAILABLE_SITE_IMAGES: { label: string; url: string; category: stri
 export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
   badgeText: 'Diversified Multi-Industry Group',
   heroTitle: 'SRS',
-  heroSubtitle: 'SRS Co. Private Limited',
+  heroSubtitle: 'SRS & Co (Pvt) Ltd',
   heroTagline: 'Building Opportunities. Creating Value. Shaping Tomorrow.',
-  circularBadgeText: 'SRS CO. · SHAPING TOMORROW ·',
+  circularBadgeText: 'SRS & CO · SHAPING TOMORROW ·',
   primaryCtaLabel: 'Explore All Projects',
   secondaryCtaLabel: 'Book a Call',
   videoModalEyebrow: 'Corporate Showcase',
-  videoModalTitle: 'SRS Co. Private Limited — Group Operations Reel',
+  videoModalTitle: 'SRS & Co (Pvt) Ltd — Group Operations Reel',
   videoModalOverlayHeading: 'Multi-Industry Corporate Architecture',
   videoModalOverlaySubheading: 'Construction · Manufacturing · Agriculture · Real Estate · BPO Solutions',
   videoModalImage: '/assets/images/project_construction_site_1794499939028.jpg',
@@ -872,9 +875,9 @@ export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
 
 export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {
   domain: 'srspakistan.com',
-  siteTitle: 'SRS Co. Private Limited — Real Estate, Construction & Industrial Group Pakistan',
+  siteTitle: 'SRS & Co (Pvt) Ltd — Real Estate, Construction & Industrial Group Pakistan',
   metaDescription:
-    'SRS Co. Private Limited operates across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, Crusher Plants, and Global Technology Services in Pakistan.',
+    'SRS & Co (Pvt) Ltd operates across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, Crusher Plants, and Global Technology Services in Pakistan.',
   ogImage: '/assets/images/hero_modern_architecture_1794461372619.jpg',
   gaMeasurementId: '',
 };

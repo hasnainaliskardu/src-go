@@ -16,7 +16,7 @@ import {
   Property,
   MeetingBooking,
 } from '../types';
-import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS, DEFAULT_SEO_CONFIG } from '../data/mockData';
+import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS, DEFAULT_SEO_CONFIG, OFFICIAL_SRS_LOGO_URL } from '../data/mockData';
 import { auth, googleAuthProvider, testFirestoreConnection } from '../lib/firebase';
 import {
   isEmailAuthorizedAdmin,
@@ -121,6 +121,14 @@ async function safeFetchJson(
   }
 }
 
+function normalizeCompanyInfo(incoming?: Partial<CompanyInfo>): CompanyInfo {
+  const merged = { ...DEFAULT_SITE_CONTENT.companyInfo, ...(incoming || {}) };
+  if (!merged.logoUrl || !merged.logoUrl.trim()) {
+    merged.logoUrl = OFFICIAL_SRS_LOGO_URL;
+  }
+  return merged;
+}
+
 export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [siteData, setSiteData] = useState<SiteContentData>(() => {
     try {
@@ -130,7 +138,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return {
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
-          companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(parsed.companyInfo || {}) },
+          companyInfo: normalizeCompanyInfo(parsed.companyInfo),
           hero: { ...DEFAULT_SITE_CONTENT.hero, ...(parsed.hero || {}) },
           sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
           seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },
@@ -203,7 +211,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const merged: SiteContentData = {
             ...DEFAULT_SITE_CONTENT,
             ...serverCmsRes.data,
-            companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(serverCmsRes.data.companyInfo || {}) },
+            companyInfo: normalizeCompanyInfo(serverCmsRes.data.companyInfo),
             hero: { ...DEFAULT_SITE_CONTENT.hero, ...(serverCmsRes.data.hero || {}) },
             sections: { ...DEFAULT_SITE_CONTENT.sections, ...(serverCmsRes.data.sections || {}) },
             seo: { ...DEFAULT_SEO_CONFIG, ...(serverCmsRes.data.seo || {}) },
@@ -771,7 +779,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const merged: SiteContentData = {
         ...DEFAULT_SITE_CONTENT,
         ...parsed,
-        companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(parsed.companyInfo || {}) },
+        companyInfo: normalizeCompanyInfo(parsed.companyInfo),
         hero: { ...DEFAULT_SITE_CONTENT.hero, ...(parsed.hero || {}) },
         sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
         seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },

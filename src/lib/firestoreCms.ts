@@ -23,7 +23,7 @@ import {
   Property,
   MeetingBooking,
 } from '../types';
-import { DEFAULT_SITE_CONTENT, DEFAULT_SEO_CONFIG } from '../data/mockData';
+import { DEFAULT_SITE_CONTENT, DEFAULT_SEO_CONFIG, OFFICIAL_SRS_LOGO_URL } from '../data/mockData';
 
 const BOOTSTRAP_ADMIN_EMAILS = ['hasnainaliskardu@gmail.com', 'admin@srspakistan.com'];
 
@@ -125,11 +125,21 @@ export async function loadPublicCmsFromFirestore(): Promise<{
           return rest as Property;
         });
 
+    const mergedCompanyInfo: CompanyInfo = {
+      ...DEFAULT_SITE_CONTENT.companyInfo,
+      ...companyPayload,
+      logoUrl:
+        typeof companyPayload.logoUrl === 'string' && companyPayload.logoUrl.trim()
+          ? companyPayload.logoUrl
+          : OFFICIAL_SRS_LOGO_URL,
+      shortName: companyPayload.shortName || DEFAULT_SITE_CONTENT.companyInfo.shortName,
+    };
+
     return {
       seeded: hasAnyConfig,
       data: {
         ...DEFAULT_SITE_CONTENT,
-        companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...companyPayload },
+        companyInfo: mergedCompanyInfo,
         hero: { ...DEFAULT_SITE_CONTENT.hero, ...heroPayload },
         sections: { ...DEFAULT_SITE_CONTENT.sections, ...sectionsPayload },
         seo: { ...DEFAULT_SEO_CONFIG, ...seoPayload },

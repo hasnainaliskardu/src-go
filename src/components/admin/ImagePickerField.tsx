@@ -9,6 +9,8 @@ interface ImagePickerFieldProps {
   helperText?: string;
   preserveTransparency?: boolean;
   allowClear?: boolean;
+  defaultResetValue?: string;
+  clearLabel?: string;
   hideLibrary?: boolean;
   accept?: string;
 }
@@ -74,6 +76,8 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
   helperText,
   preserveTransparency = false,
   allowClear = false,
+  defaultResetValue = '',
+  clearLabel = 'Use Default Monogram',
   hideLibrary = false,
   accept = 'image/*',
 }) => {
@@ -160,13 +164,13 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
               </button>
             )}
 
-            {allowClear && value && (
+            {allowClear && value && value !== defaultResetValue && (
               <button
                 type="button"
-                onClick={() => onChange('')}
+                onClick={() => onChange(defaultResetValue)}
                 className="px-3 py-1.5 rounded-full bg-white border border-neutral-300 hover:border-rose-500 text-rose-700 text-[11px] font-bold cursor-pointer transition-colors"
               >
-                Use Default Monogram
+                {clearLabel}
               </button>
             )}
 

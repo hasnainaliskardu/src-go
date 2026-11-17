@@ -99,44 +99,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-neutral-100 transition-all duration-200">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-3.5 flex items-center justify-between relative">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 py-2.5 flex items-center justify-between relative">
         {/* Brand Logo & Wordmark */}
         <button
           onClick={() => handleLinkClick('/')}
-          className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
+          className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none shrink-0"
+          aria-label={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd Home'}
         >
-          {siteData.companyInfo.logoUrl ? (
-            <img
-              src={siteData.companyInfo.logoUrl}
-              alt={siteData.companyInfo.fullName}
-              className="h-9 sm:h-10 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-[1.02] duration-200"
-            />
-          ) : (
-            <>
-              <div className="w-9 h-9 rounded-xl bg-[#121212] flex items-center justify-center text-white transition-transform group-hover:scale-105 duration-200 shadow-sm">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  className="w-4 h-4 text-white"
-                >
-                  <polygon points="12 2 2 8.5 2 15.5 12 22 22 15.5 22 8.5 12 2" />
-                  <line x1="12" y1="22" x2="12" y2="15.5" />
-                  <polyline points="22 8.5 12 15.5 2 8.5" />
-                  <line x1="12" y1="2" x2="12" y2="8.5" />
-                </svg>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-tight text-[#121212] leading-none">
-                  {siteData.companyInfo.name || 'SRS'}
-                </span>
-                <span className="text-[9px] font-bold tracking-widest text-[#717171] uppercase leading-tight mt-0.5">
-                  Co. Private Limited
-                </span>
-              </div>
-            </>
-          )}
+          <img
+            src={siteData.companyInfo.logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+            alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
+            className="h-12 sm:h-14 w-auto max-w-[190px] object-contain transition-transform group-hover:scale-[1.03] duration-200"
+          />
         </button>
 
         {/* Desktop Navigation Links & Action Buttons */}
