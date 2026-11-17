@@ -5,10 +5,7 @@ import {
   ChevronLeft,
   Building,
   ShieldCheck,
-  CheckCircle2,
   Info,
-  Calendar,
-  Users,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
 import { BookingDetails, ConfirmedReservation } from '../types';
@@ -24,28 +21,29 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   onNavigate,
   onConfirmBooking,
 }) => {
-  // Payment Options: full vs split
-  const [payOption, setPayOption] = useState<'full' | 'split'>('full');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank_transfer'>('card');
+  const [payOption, setPayOption] = useState<'full' | 'split'>(booking.paymentOption || 'split');
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'bank_transfer'>('bank_transfer');
 
-  // Form Fields
-  const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
-  const [cardExp, setCardExp] = useState('12/28');
-  const [cardCvv, setCardCvv] = useState('888');
-  const [billingStreet, setBillingStreet] = useState('Main Boulevard, Kachura Sector');
-  const [billingApt, setBillingApt] = useState('Villa Suite 4');
+  // Form Fields (clean defaults without leaking owner info)
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExp, setCardExp] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [billingStreet, setBillingStreet] = useState('');
+  const [billingApt, setBillingApt] = useState('');
   const [billingCity, setBillingCity] = useState('Skardu');
-  const [billingZip, setBillingZip] = useState('16100');
-  const [guestName, setGuestName] = useState('Hasnain Ali');
-  const [guestEmail, setGuestEmail] = useState('hasnainaliskardu@gmail.com');
-  const [guestPhone, setGuestPhone] = useState('+92 300 8594123');
+  const [billingZip, setBillingZip] = useState('');
+  const [buyerName, setBuyerName] = useState('');
+  const [buyerEmail, setBuyerEmail] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
 
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Split calculations
-  const splitAmountNow = Math.round(booking.total * 0.5);
-  const splitAmountLater = booking.total - splitAmountNow;
-  const currentPayable = payOption === 'full' ? booking.total : splitAmountNow;
+  const tokenDepositAmount =
+    booking.splitAmountNow && booking.splitAmountNow > 0
+      ? booking.splitAmountNow
+      : Math.max(500, Math.round(booking.total * 0.1));
+  const remainingBalance = Math.max(0, booking.total - tokenDepositAmount);
+  const currentPayable = payOption === 'full' ? booking.total : tokenDepositAmount;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,77 +53,65 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       setIsProcessing(false);
       const confirmed: ConfirmedReservation = {
         ...booking,
-        bookingId: `SRC-RES-${Math.floor(100000 + Math.random() * 900000)}`,
+        bookingId: `SRS-ALLOT-${Math.floor(100000 + Math.random() * 900000)}`,
         createdAt: new Date().toISOString().split('T')[0],
         status: 'Confirmed',
-        guestName,
-        guestEmail,
-        guestPhone,
+        guestName: buyerName,
+        guestEmail: buyerEmail,
+        guestPhone: buyerPhone,
         paymentOption: payOption,
-        splitAmountNow: payOption === 'split' ? splitAmountNow : undefined,
-        splitAmountLater: payOption === 'split' ? splitAmountLater : undefined,
-        paymentMethod: paymentMethod === 'card' ? 'Credit Card' : 'Bank Transfer Escrow',
+        splitAmountNow: payOption === 'split' ? tokenDepositAmount : undefined,
+        splitAmountLater: payOption === 'split' ? remainingBalance : undefined,
+        paymentMethod: paymentMethod === 'card' ? 'Credit / Debit Card' : 'Bank Wire Escrow',
       };
 
       onConfirmBooking(confirmed);
-    }, 900);
+    }, 800);
   };
 
   return (
     <div className="w-full bg-white text-[#121212] min-h-screen">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-4 pb-20 space-y-8">
-        {/* Breadcrumb: Rent Properties < 786 SW 123th Ave < Rent < Confirm and Pay */}
+        {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs text-[#717171]">
           <button
             onClick={() => onNavigate('/properties')}
-            className="hover:text-[#121212] transition-colors"
+            className="hover:text-[#121212] transition-colors cursor-pointer"
           >
-            Rent Properties
+            Properties &amp; Plots
           </button>
-          <span>&lt;</span>
-          <button
-            onClick={() => onNavigate(`/properties`)}
-            className="hover:text-[#121212] transition-colors font-medium"
-          >
-            {booking.propertyName}
-          </button>
-          <span>&lt;</span>
-          <span>Rent</span>
-          <span>&lt;</span>
-          <span className="text-[#121212] font-semibold">Confirm and Pay</span>
+          <span>/</span>
+          <span className="font-medium text-[#121212]">{booking.propertyName}</span>
+          <span>/</span>
+          <span className="text-[#121212] font-semibold">Confirm Property Reservation</span>
         </nav>
 
         {/* Page Title */}
         <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#121212]">
-            Confirm and Pay
+            Confirm Property Allocation
           </h1>
           <button
             onClick={() => onNavigate('/properties')}
             className="text-xs font-semibold text-[#717171] hover:text-[#121212] flex items-center gap-1 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Cancel</span>
+            <span>Back to Properties</span>
           </button>
         </div>
 
-        {/* ========================================================= */}
-        {/* TWO-COLUMN LAYOUT (Matching Screenshot 2 & 6)             */}
-        {/* ========================================================= */}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* ======================================================= */}
-          {/* LEFT COLUMN: DATES, GUESTS, PAYMENT OPTIONS, INPUTS     */}
-          {/* ======================================================= */}
+          {/* LEFT COLUMN */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-8">
-            {/* Stay Summary Section */}
+            {/* Property & Unit Allocation Summary */}
             <div className="space-y-4 pb-6 border-b border-neutral-200">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#717171] block">
-                    Dates
+                    Selected Unit / Plot
                   </span>
                   <span className="text-base font-bold text-[#121212]">
-                    {booking.checkIn} – {booking.checkOut} · {booking.nights} nights
+                    {booking.propertyName} — {booking.unitName}
                   </span>
                 </div>
                 <button
@@ -133,70 +119,32 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   onClick={() => onNavigate('/properties')}
                   className="text-xs font-bold text-[#121212] underline hover:opacity-75 cursor-pointer"
                 >
-                  Edit
+                  Change Unit
                 </button>
               </div>
 
               <div className="flex items-center justify-between pt-2">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#717171] block">
-                    Guests
+                    Preferred Site Visit / Signing Date
                   </span>
                   <span className="text-sm font-semibold text-[#121212]">
-                    {booking.guests} {booking.guests === 1 ? 'person' : 'people'} (All suites included)
+                    {booking.checkIn} (Possession: {booking.checkOut})
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/properties')}
-                  className="text-xs font-bold text-[#121212] underline hover:opacity-75 cursor-pointer"
-                >
-                  Learn more
-                </button>
               </div>
             </div>
 
-            {/* Choose How To Pay */}
+            {/* Choose Payment Plan */}
             <div className="space-y-4 pb-6 border-b border-neutral-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#121212]">
-                  Choose how to pay
+                  Choose purchase schedule
                 </h3>
-                <span className="text-xs text-[#717171]">Zero interest deposit option</span>
+                <span className="text-xs text-[#717171]">Direct Developer Allocation</span>
               </div>
 
               <div className="space-y-3">
-                {/* Radio Option 1: Pay now */}
-                <label
-                  className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
-                    payOption === 'full'
-                      ? 'border-[#121212] bg-neutral-50/70 shadow-sm'
-                      : 'border-neutral-200 hover:border-neutral-300'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="payOption"
-                      checked={payOption === 'full'}
-                      onChange={() => setPayOption('full')}
-                      className="accent-[#121212] w-4 h-4 cursor-pointer"
-                    />
-                    <div>
-                      <span className="text-sm font-bold text-[#121212] block">
-                        Pay ${booking.total.toFixed(2)} now
-                      </span>
-                      <span className="text-xs text-[#717171]">
-                        Immediate guaranteed reservation & instant digital pin code.
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-bold text-[#121212]">
-                    ${booking.total.toFixed(2)}
-                  </span>
-                </label>
-
-                {/* Radio Option 2: Pay part now, part later */}
                 <label
                   className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
                     payOption === 'split'
@@ -214,15 +162,44 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     />
                     <div>
                       <span className="text-sm font-bold text-[#121212] block">
-                        Pay part now, part later
+                        Pay Booking Token Deposit (${tokenDepositAmount.toLocaleString()})
                       </span>
                       <span className="text-xs text-[#717171]">
-                        ${splitAmountNow.toFixed(2)} now, ${splitAmountLater.toFixed(2)} on {booking.checkOut}
+                        Lock unit/plot allocation now; remaining ${remainingBalance.toLocaleString()} upon title transfer.
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-[#121212]">
-                    ${splitAmountNow.toFixed(2)} due today
+                  <span className="text-xs font-bold text-[#121212] shrink-0">
+                    ${tokenDepositAmount.toLocaleString()} due now
+                  </span>
+                </label>
+
+                <label
+                  className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${
+                    payOption === 'full'
+                      ? 'border-[#121212] bg-neutral-50/70 shadow-sm'
+                      : 'border-neutral-200 hover:border-neutral-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="payOption"
+                      checked={payOption === 'full'}
+                      onChange={() => setPayOption('full')}
+                      className="accent-[#121212] w-4 h-4 cursor-pointer"
+                    />
+                    <div>
+                      <span className="text-sm font-bold text-[#121212] block">
+                        Full Outright Purchase (${booking.total.toLocaleString()})
+                      </span>
+                      <span className="text-xs text-[#717171]">
+                        Complete settlement for priority allotment certificate &amp; direct deed preparation.
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-[#121212] shrink-0">
+                    ${booking.total.toLocaleString()}
                   </span>
                 </label>
               </div>
@@ -232,19 +209,28 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#121212]">
-                  Payment method
+                  Settlement Method
                 </h3>
                 <div className="flex items-center gap-2 text-xs text-[#717171]">
-                  <span className="font-semibold text-neutral-800">VISA</span>
+                  <span className="font-semibold text-neutral-800">Corporate Escrow</span>
                   <span>·</span>
-                  <span className="font-semibold text-neutral-800">MasterCard</span>
-                  <span>·</span>
-                  <span className="font-semibold text-neutral-800">HBL Escrow</span>
+                  <span className="font-semibold text-neutral-800">VISA / MasterCard</span>
                 </div>
               </div>
 
-              {/* Method Tabs */}
               <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('bank_transfer')}
+                  className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    paymentMethod === 'bank_transfer'
+                      ? 'border-[#121212] bg-[#121212] text-white shadow-sm'
+                      : 'border-neutral-200 text-[#121212] hover:bg-neutral-50'
+                  }`}
+                >
+                  <Building className="w-4 h-4" />
+                  <span>Bank Wire / Escrow Transfer</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('card')}
@@ -257,21 +243,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <CreditCard className="w-4 h-4" />
                   <span>Credit or Debit Card</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('bank_transfer')}
-                  className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    paymentMethod === 'bank_transfer'
-                      ? 'border-[#121212] bg-[#121212] text-white shadow-sm'
-                      : 'border-neutral-200 text-[#121212] hover:bg-neutral-50'
-                  }`}
-                >
-                  <Building className="w-4 h-4" />
-                  <span>Bank Wire / Local Escrow</span>
-                </button>
               </div>
 
-              {/* Card Inputs */}
               {paymentMethod === 'card' ? (
                 <div className="p-6 rounded-[24px] bg-neutral-50 border border-neutral-200/80 space-y-4">
                   <div>
@@ -320,51 +293,42 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Billing Address */}
                   <div className="pt-2 border-t border-neutral-200/60 space-y-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#717171] block">
-                      Billing Address
+                      Buyer Billing Address
                     </span>
-                    <div>
+                    <input
+                      type="text"
+                      required
+                      value={billingStreet}
+                      onChange={(e) => setBillingStreet(e.target.value)}
+                      placeholder="Street address / Sector"
+                      className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        value={billingApt}
+                        onChange={(e) => setBillingApt(e.target.value)}
+                        placeholder="House / Office No."
+                        className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
+                      />
                       <input
                         type="text"
                         required
-                        value={billingStreet}
-                        onChange={(e) => setBillingStreet(e.target.value)}
-                        placeholder="Street address"
+                        value={billingCity}
+                        onChange={(e) => setBillingCity(e.target.value)}
+                        placeholder="City"
                         className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
                       />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <input
-                          type="text"
-                          value={billingApt}
-                          onChange={(e) => setBillingApt(e.target.value)}
-                          placeholder="Apt or suite"
-                          className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
-                        />
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          required
-                          value={billingCity}
-                          onChange={(e) => setBillingCity(e.target.value)}
-                          placeholder="City (e.g. Skardu)"
-                          className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
-                        />
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          required
-                          value={billingZip}
-                          onChange={(e) => setBillingZip(e.target.value)}
-                          placeholder="Postal code"
-                          className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
-                        />
-                      </div>
+                      <input
+                        type="text"
+                        required
+                        value={billingZip}
+                        onChange={(e) => setBillingZip(e.target.value)}
+                        placeholder="Postal code"
+                        className="w-full bg-white px-4 py-3 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none focus:border-[#121212]"
+                      />
                     </div>
                   </div>
                 </div>
@@ -374,50 +338,58 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <Info className="w-5 h-5 text-neutral-500 shrink-0 mt-0.5" />
                     <div className="text-xs text-[#717171] leading-relaxed">
                       <p className="font-bold text-[#121212]">
-                        SRC Direct Corporate Escrow Transfer
+                        SRS &amp; Co (Pvt) Ltd — Corporate Real Estate Escrow
                       </p>
                       <p className="mt-1">
-                        Bank: Meezan Bank Ltd. (Skardu Prestige Branch)
-                        <br />
-                        Account Title: SRC Luxury Developments (Pvt) Ltd.
-                        <br />
-                        IBAN: PK64MEZN0099881122334455
-                      </p>
-                      <p className="mt-2 text-neutral-500">
-                        A booking hold will be initiated immediately upon submission.
+                        Submit your reservation request below to lock this unit/plot and receive verified corporate bank transfer instructions &amp; provisional allotment slip via email and WhatsApp.
                       </p>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Guest Information */}
+              {/* Buyer Contact Information */}
               <div className="p-6 rounded-[24px] bg-neutral-50 border border-neutral-200/80 space-y-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#717171] block">
-                  Lead Guest Details
+                  Buyer / Allottee Contact Details
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#121212] mb-1">
-                      Full Name
+                      Full Name *
                     </label>
                     <input
                       type="text"
                       required
-                      value={guestName}
-                      onChange={(e) => setGuestName(e.target.value)}
+                      value={buyerName}
+                      onChange={(e) => setBuyerName(e.target.value)}
+                      placeholder="Applicant Full Name"
                       className="w-full bg-white px-4 py-2.5 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#121212] mb-1">
-                      Email for Confirmation
+                      Email Address *
                     </label>
                     <input
                       type="email"
                       required
-                      value={guestEmail}
-                      onChange={(e) => setGuestEmail(e.target.value)}
+                      value={buyerEmail}
+                      onChange={(e) => setBuyerEmail(e.target.value)}
+                      placeholder="name@domain.com"
+                      className="w-full bg-white px-4 py-2.5 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#121212] mb-1">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={buyerPhone}
+                      onChange={(e) => setBuyerPhone(e.target.value)}
+                      placeholder="+92 300 0000000"
                       className="w-full bg-white px-4 py-2.5 rounded-xl border border-neutral-200 text-sm text-[#121212] focus:outline-none"
                     />
                   </div>
@@ -426,12 +398,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </div>
           </div>
 
-          {/* ======================================================= */}
-          {/* RIGHT COLUMN: LIGHT LAVENDER SUMMARY CARD (Screenshot 2) */}
-          {/* ======================================================= */}
+          {/* RIGHT COLUMN: LIGHT LAVENDER ALLOCATION SUMMARY CARD */}
           <div className="lg:col-span-5 xl:col-span-4 sticky top-24 space-y-4">
             <div className="rounded-[28px] bg-[#CBCEED] p-6 sm:p-8 shadow-sm space-y-6 text-[#121212]">
-              {/* Property Snapshot */}
               <div className="flex items-center gap-4 pb-4 border-b border-black/10">
                 <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-sm shrink-0 border border-white/60">
                   <ImageWithFallback
@@ -450,66 +419,55 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
               </div>
 
-              {/* Price Details Heading */}
               <div>
                 <h3 className="text-lg font-bold text-[#121212]">
-                  Price details
+                  Allocation Price Summary
                 </h3>
               </div>
 
-              {/* Itemized Price Details */}
               <div className="space-y-2.5 text-xs text-[#121212]">
                 <div className="flex items-center justify-between">
-                  <span>${booking.nightlyRate} × {booking.nights} nights</span>
-                  <span className="font-semibold">${booking.subtotal.toFixed(2)}</span>
-                </div>
-
-                {booking.weeklyDiscount > 0 && (
-                  <div className="flex items-center justify-between font-semibold text-emerald-900">
-                    <span>Weekly Discount 12% off</span>
-                    <span>-${booking.weeklyDiscount.toFixed(2)}</span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between">
-                  <span>Cleaning fee</span>
-                  <span className="font-semibold">${booking.cleaningFee.toFixed(2)}</span>
+                  <span>Total Property Value</span>
+                  <span className="font-semibold tabular-nums">
+                    ${booking.total.toLocaleString()}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span>Taxes</span>
-                  <span className="font-semibold">${booking.taxes.toFixed(2)}</span>
-                </div>
-
-                <div className="pt-3 border-t border-black/15 flex items-center justify-between font-extrabold text-base text-[#121212]">
-                  <span>Total</span>
-                  <span className="text-xl">${booking.total.toFixed(2)}</span>
+                  <span>Documentation &amp; Registry Setup</span>
+                  <span className="font-semibold text-emerald-900">Included</span>
                 </div>
 
                 {payOption === 'split' && (
-                  <div className="pt-2 text-xs font-bold text-[#121212] flex items-center justify-between border-t border-black/10">
-                    <span>Due Now</span>
-                    <span className="text-base">${splitAmountNow.toFixed(2)}</span>
+                  <div className="flex items-center justify-between text-[#121212]/80">
+                    <span>Remaining Balance at Transfer</span>
+                    <span className="font-semibold tabular-nums">
+                      ${remainingBalance.toLocaleString()}
+                    </span>
                   </div>
                 )}
+
+                <div className="pt-3 border-t border-black/15 flex items-center justify-between font-extrabold text-base text-[#121212]">
+                  <span>{payOption === 'full' ? 'Total Settlement' : 'Token Deposit Due'}</span>
+                  <span className="text-xl tabular-nums">${currentPayable.toLocaleString()}</span>
+                </div>
               </div>
 
-              {/* Black Pill Payment Button */}
               <button
                 type="submit"
                 disabled={isProcessing}
                 className="w-full py-4 rounded-full bg-[#121212] hover:bg-black/85 disabled:opacity-75 text-white text-sm font-extrabold tracking-wide transition-all shadow-md hover:shadow-lg cursor-pointer flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
-                  <span>Securing Reservation...</span>
+                  <span>Generating Allocation Hold...</span>
                 ) : (
-                  <span>Confirm and Pay ${currentPayable.toFixed(2)}</span>
+                  <span>Confirm Reservation (${currentPayable.toLocaleString()})</span>
                 )}
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-[#121212]/70 text-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#121212]" />
-                <span>Encrypted 256-bit SSL Checkout · Safe Demo Mode</span>
+                <span>SRS &amp; Co (Pvt) Ltd Verified Reservation Desk</span>
               </div>
             </div>
           </div>

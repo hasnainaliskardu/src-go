@@ -39,9 +39,12 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   const { siteData, addBooking } = useSiteData();
   const corporateProjects = siteData.projects;
 
+  const today = new Date();
+  const todayIso = today.toISOString().split('T')[0];
+
   // Form State
   const [selectedDepartment, setSelectedDepartment] = useState(initialDepartment);
-  const [selectedDate, setSelectedDate] = useState('2025-03-24');
+  const [selectedDate, setSelectedDate] = useState(todayIso);
   const [selectedTime, setSelectedTime] = useState('11:30 AM – 12:15 PM');
   const [callChannel, setCallChannel] = useState<'video' | 'phone' | 'in_person'>('video');
   const [fullName, setFullName] = useState('');
@@ -53,9 +56,9 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [bookingRef, setBookingRef] = useState('');
 
-  // Calendar State
-  const [calendarMonth, setCalendarMonth] = useState(2); // 0-indexed: 2 is March
-  const [calendarYear, setCalendarYear] = useState(2025);
+  // Calendar State (defaults dynamically to current month & year)
+  const [calendarMonth, setCalendarMonth] = useState(today.getMonth());
+  const [calendarYear, setCalendarYear] = useState(today.getFullYear());
 
   if (!isOpen) return null;
 
@@ -162,7 +165,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
     const headers = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return (
-      <div className="w-full">
+      <div className="min-w-0 w-full">
         <div className="text-center font-bold text-xs text-[#121212] mb-3">
           {monthNames[monthIdx]} {year}
         </div>
@@ -178,16 +181,20 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
             if (!day) return <div key={`empty-${idx}`} className="h-8" />;
             const dateStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const isSelected = selectedDate === dateStr;
+            const isPast = dateStr < todayIso;
 
             return (
               <button
                 key={dateStr}
                 type="button"
+                disabled={isPast}
                 onClick={() => setSelectedDate(dateStr)}
-                className={`h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#121212] text-white shadow-sm scale-105'
-                    : 'text-[#121212] hover:bg-neutral-100'
+                className={`h-8 w-full rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
+                  isPast
+                    ? 'opacity-25 cursor-not-allowed text-[#717171]'
+                    : isSelected
+                    ? 'bg-[#121212] text-white shadow-sm'
+                    : 'text-[#121212] hover:bg-neutral-200/70'
                 }`}
               >
                 {day}
@@ -200,8 +207,8 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-[32px] max-w-5xl w-full p-6 sm:p-8 relative shadow-2xl border border-neutral-100 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
+      <div className="bg-white rounded-[32px] max-w-5xl w-full my-auto p-6 sm:p-8 relative shadow-2xl border border-neutral-100">
         {/* Close Button Top Right */}
         <button
           onClick={onClose}
@@ -396,10 +403,11 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-6">
-                    {renderMonthCalendar(calendarMonth, calendarYear)}
-                    <div className="hidden sm:block w-px bg-neutral-200 self-stretch" />
-                    <div className="hidden sm:block flex-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+                    <div className="min-w-0">
+                      {renderMonthCalendar(calendarMonth, calendarYear)}
+                    </div>
+                    <div className="hidden sm:block min-w-0 sm:border-l sm:border-neutral-200 sm:pl-6">
                       {renderMonthCalendar(
                         (calendarMonth + 1) % 12,
                         calendarMonth === 11 ? calendarYear + 1 : calendarYear
@@ -551,12 +559,12 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
                         {selectedDate}
                       </span>
                     </div>
-                    <div className="border-l border-neutral-100 pl-3">
+                    <div className="border-l border-neutral-100 pl-3 min-w-0">
                       <span className="text-[9px] font-extrabold uppercase tracking-wider text-neutral-400 block">
-                        TIME
+                        TIME (PKT)
                       </span>
                       <span className="font-bold text-[#121212] mt-0.5 block truncate">
-                        {selectedTime.split('–')[0]}
+                        {selectedTime}
                       </span>
                     </div>
                   </div>

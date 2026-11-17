@@ -35,7 +35,7 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
   const [companyName, setCompanyName] = useState('');
   const [department, setDepartment] = useState(preselectedDepartment);
   const [subject, setSubject] = useState('Executive Partnership & Project Consultation');
-  const [preferredDate, setPreferredDate] = useState('2025-03-24');
+  const [preferredDate, setPreferredDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [preferredTime, setPreferredTime] = useState('11:00 AM – 12:00 PM');
   const [meetingMode, setMeetingMode] = useState<'in_person' | 'virtual'>('in_person');
   const [message, setMessage] = useState('');

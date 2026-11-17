@@ -102,17 +102,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </div>
                       <div className="flex items-center justify-between text-xs text-[#717171] pt-2 border-t border-neutral-200/60">
                         <span>
-                          {res.checkIn} to {res.checkOut} ({res.nights} nights)
+                          Visit / Allocation: {res.checkIn}
                         </span>
-                        <span className="font-bold text-[#121212]">${res.total.toFixed(2)}</span>
+                        <span className="font-bold text-[#121212]">${res.total.toLocaleString()}</span>
                       </div>
                       {onNavigateToProperty && (
                         <button
                           onClick={() => {
                             onClose();
-                            onNavigateToProperty('786-sw-123th-ave');
+                            onNavigateToProperty(res.propertyId);
                           }}
-                          className="mt-2 text-xs font-semibold text-[#121212] underline hover:opacity-80"
+                          className="mt-2 text-xs font-semibold text-[#121212] underline hover:opacity-80 cursor-pointer"
                         >
                           View Property Listing
                         </button>

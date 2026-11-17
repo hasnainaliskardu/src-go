@@ -62,6 +62,7 @@ function AppContent() {
   // Active booking for checkout flow
   const fallbackProperty = properties[0] || MOCK_PROPERTIES[0];
   const fallbackUnit = fallbackProperty.units[0] || MOCK_PROPERTIES[0].units[0];
+  const todayIso = new Date().toISOString().split('T')[0];
   const [activeBooking, setActiveBooking] = useState<BookingDetails>({
     propertyId: fallbackProperty.id,
     propertyName: fallbackProperty.name,
@@ -69,20 +70,22 @@ function AppContent() {
     propertyImage: fallbackProperty.images[0] || '',
     unitId: fallbackUnit.id,
     unitName: fallbackUnit.name,
-    checkIn: '2025-03-20',
-    checkOut: '2025-03-28',
-    nights: 8,
-    guests: 2,
-    nightlyRate: fallbackUnit.pricePerNight,
-    subtotal: 630,
-    weeklyDiscount: 75.6,
-    cleaningFee: fallbackProperty.cleaningFee,
-    taxes: 69.3,
-    total: 708.7,
-    paymentOption: 'full',
+    checkIn: todayIso,
+    checkOut: fallbackProperty.completionDate || 'Possession Ready',
+    nights: 1,
+    guests: 1,
+    nightlyRate: fallbackProperty.numericPrice,
+    subtotal: fallbackProperty.numericPrice,
+    weeklyDiscount: 0,
+    cleaningFee: 0,
+    taxes: 0,
+    total: fallbackProperty.numericPrice,
+    paymentOption: 'split',
+    splitAmountNow: Math.max(500, Math.round(fallbackProperty.numericPrice * 0.1)),
+    splitAmountLater: fallbackProperty.numericPrice - Math.max(500, Math.round(fallbackProperty.numericPrice * 0.1)),
   });
 
-  // User Authentication & Reservations (persisted in localStorage)
+  // Client Profile & Property Allocations (persisted per browser in localStorage)
   const [user, setUser] = useState<UserProfile | null>(() => {
     try {
       const saved = localStorage.getItem('src_user_profile');
@@ -90,37 +93,7 @@ function AppContent() {
     } catch (e) {
       console.error(e);
     }
-    return {
-      name: 'Hasnain Ali',
-      email: 'hasnainaliskardu@gmail.com',
-      reservations: [
-        {
-          bookingId: 'SRC-RES-786402',
-          propertyId: fallbackProperty.id,
-          propertyName: fallbackProperty.name,
-          propertyAddress: fallbackProperty.address,
-          propertyImage: fallbackProperty.images[0] || '',
-          unitId: fallbackUnit.id,
-          unitName: fallbackUnit.name,
-          checkIn: '2025-03-20',
-          checkOut: '2025-03-28',
-          nights: 8,
-          guests: 2,
-          nightlyRate: fallbackUnit.pricePerNight,
-          subtotal: 630,
-          weeklyDiscount: 75.6,
-          cleaningFee: fallbackProperty.cleaningFee,
-          taxes: 69.3,
-          total: 708.7,
-          paymentOption: 'full',
-          status: 'Confirmed',
-          createdAt: '2025-02-14',
-          guestName: 'Hasnain Ali',
-          guestEmail: 'hasnainaliskardu@gmail.com',
-          guestPhone: '+92 300 8594123',
-        },
-      ],
-    };
+    return null;
   });
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -242,9 +215,11 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectProperty = (slug: string) => {
-    setSelectedPropertySlug(slug);
-    navigateTo(`/property/${slug}`);
+  const handleSelectProperty = (slugOrId: string) => {
+    const matched = properties.find((p) => p.slug === slugOrId || p.id === slugOrId);
+    const resolvedSlug = matched ? matched.slug : slugOrId;
+    setSelectedPropertySlug(resolvedSlug);
+    navigateTo(`/property/${resolvedSlug}`);
   };
 
   const handleSelectProject = (slug: string) => {
@@ -266,16 +241,22 @@ function AppContent() {
       };
       setUser(updatedUser);
     }
+    const payableAmt =
+      confirmed.paymentOption === 'split' && confirmed.splitAmountNow
+        ? confirmed.splitAmountNow
+        : confirmed.total;
     void addBooking({
       id: confirmed.bookingId,
       fullName: confirmed.guestName,
       email: confirmed.guestEmail,
       phone: confirmed.guestPhone,
-      department: 'Real Estate Residencies',
-      subject: `Property Reservation — ${confirmed.propertyName} (${confirmed.unitName})`,
+      department: 'Real Estate & Property Allocation',
+      subject: `Property Allocation — ${confirmed.propertyName} (${confirmed.unitName})`,
       preferredDate: confirmed.checkIn,
-      preferredTime: `${confirmed.nights} Nights · Total $${confirmed.total.toFixed(2)}`,
-      message: `Check-in ${confirmed.checkIn} to ${confirmed.checkOut} · Guests: ${confirmed.guests} · Method: ${confirmed.paymentMethod || 'Card'}`,
+      preferredTime: `Total $${confirmed.total.toLocaleString()} · Due $${payableAmt.toLocaleString()}`,
+      message: `Visit/Signing Date: ${confirmed.checkIn} · Plan: ${
+        confirmed.paymentOption === 'split' ? 'Token Deposit' : 'Full Settlement'
+      } · Method: ${confirmed.paymentMethod || 'Escrow'}`,
       status: 'Confirmed',
       source: 'Book a Meeting',
       channel: 'in_person',

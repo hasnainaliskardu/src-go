@@ -372,7 +372,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
           {!isFirebaseAdmin && (
             <p className="text-[11px] text-[#717171]">
-              Sign out and use <strong>Continue with Google (Cloud Sync)</strong> to manage team invitations in Firestore.
+              Sign out and sign in via <strong>Owner / Invited Team Cloud Verification</strong> or a verified Firebase account to manage team access in Firestore.
             </p>
           )}
 

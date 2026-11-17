@@ -3,15 +3,13 @@ import {
   Search,
   MapPin,
   DollarSign,
-  Home,
-  SlidersHorizontal,
   Star,
   Heart,
   Grid,
   Map as MapIcon,
-  ChevronRight,
   ArrowUpRight,
-  Check,
+  Maximize2,
+  Link2,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/common/ImageWithFallback';
 import { useSiteData } from '../context/SiteDataContext';
@@ -46,30 +44,29 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
   // Filter Logic
   const filteredProperties = useMemo(() => {
     return propertiesList.filter((prop) => {
-      // Search
+      const q = searchTerm.trim().toLowerCase();
       const matchesSearch =
-        searchTerm === '' ||
-        prop.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prop.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prop.type.toLowerCase().includes(searchTerm.toLowerCase());
+        q === '' ||
+        prop.name.toLowerCase().includes(q) ||
+        prop.address.toLowerCase().includes(q) ||
+        prop.city.toLowerCase().includes(q) ||
+        prop.type.toLowerCase().includes(q) ||
+        prop.slug.toLowerCase().includes(q);
 
-      // Location
       const matchesLocation =
         selectedLocation === 'All' ||
         prop.address.toLowerCase().includes(selectedLocation.toLowerCase()) ||
         prop.city.toLowerCase().includes(selectedLocation.toLowerCase());
 
-      // Type
       const matchesType = selectedType === 'All' || prop.type === selectedType;
 
-      // Rooms
       const matchesRooms =
         selectedRooms === 'All' ||
-        (selectedRooms === '2' && prop.bedrooms <= 2) ||
+        (selectedRooms === 'plot' && (prop.type === 'Plot / Land' || prop.bedrooms === 0)) ||
+        (selectedRooms === '2' && prop.bedrooms > 0 && prop.bedrooms <= 2) ||
         (selectedRooms === '3' && prop.bedrooms === 3) ||
         (selectedRooms === '4+' && prop.bedrooms >= 4);
 
-      // Price
       const matchesPrice =
         priceRange === 'All' ||
         (priceRange === 'under20k' && prop.numericPrice < 20000) ||
@@ -96,11 +93,11 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
         {/* Page Title & Breadcrumb */}
         <div>
           <div className="flex items-center gap-2 text-xs text-[#717171] mb-2">
-            <button onClick={() => onNavigate('/')} className="hover:text-[#121212]">
+            <button onClick={() => onNavigate('/')} className="hover:text-[#121212] cursor-pointer">
               Home
             </button>
             <span>/</span>
-            <span className="text-[#121212] font-semibold">Properties</span>
+            <span className="text-[#121212] font-semibold">Properties &amp; Plots</span>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -141,14 +138,14 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
         </div>
 
         {/* ========================================================= */}
-        {/* HORIZONTAL PROPERTY FILTERS BAR (Matching Screenshot 7)   */}
+        {/* HORIZONTAL REAL ESTATE FILTERS BAR                        */}
         {/* ========================================================= */}
         <div className="p-3 rounded-[24px] bg-neutral-50 border border-neutral-200/80 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-            {/* Price Filter */}
+            {/* Total Price Filter */}
             <div className="lg:col-span-3">
               <label className="block text-[10px] uppercase font-bold tracking-wider text-[#717171] px-3 mb-1">
-                Price Range
+                Total Price Range
               </label>
               <div className="relative">
                 <select
@@ -156,7 +153,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                   onChange={(e) => setPriceRange(e.target.value as any)}
                   className="w-full bg-white px-4 py-2.5 rounded-full border border-neutral-200 text-xs font-bold text-[#121212] focus:outline-none focus:border-[#121212] cursor-pointer appearance-none"
                 >
-                  <option value="All">All Prices ($15,000 – $40,000+)</option>
+                  <option value="All">All Prices ($15,000 – $50,000+)</option>
                   <option value="under20k">Under $20,000</option>
                   <option value="20k-30k">$20,000 – $30,000</option>
                   <option value="above30k">Above $30,000</option>
@@ -168,7 +165,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
             {/* Location Filter */}
             <div className="lg:col-span-3">
               <label className="block text-[10px] uppercase font-bold tracking-wider text-[#717171] px-3 mb-1">
-                Location
+                Location / Sector
               </label>
               <div className="relative">
                 <select
@@ -176,37 +173,39 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                   onChange={(e) => setSelectedLocation(e.target.value)}
                   className="w-full bg-white px-4 py-2.5 rounded-full border border-neutral-200 text-xs font-bold text-[#121212] focus:outline-none focus:border-[#121212] cursor-pointer appearance-none"
                 >
-                  <option value="All">All Regions (Skardu Valley)</option>
-                  <option value="Kachura">Upper & Lower Kachura</option>
+                  <option value="All">All Regions</option>
+                  <option value="Skardu">Skardu Valley</option>
+                  <option value="Kachura">Upper &amp; Lower Kachura</option>
                   <option value="Shigar">Shigar Valley</option>
                   <option value="Sarfaranga">Sarfaranga Desert Enclave</option>
-                  <option value="Shangrila">Shangrila Plateau</option>
+                  <option value="Islamabad">Islamabad / Rawalpindi</option>
                 </select>
                 <MapPin className="w-3.5 h-3.5 text-neutral-400 absolute right-4 top-3.5 pointer-events-none" />
               </div>
             </div>
 
-            {/* Rooms Filter */}
+            {/* Bedrooms / Plot Configuration Filter */}
             <div className="lg:col-span-2">
               <label className="block text-[10px] uppercase font-bold tracking-wider text-[#717171] px-3 mb-1">
-                Bedrooms
+                Layout / Units
               </label>
               <select
                 value={selectedRooms}
                 onChange={(e) => setSelectedRooms(e.target.value)}
                 className="w-full bg-white px-4 py-2.5 rounded-full border border-neutral-200 text-xs font-bold text-[#121212] focus:outline-none focus:border-[#121212] cursor-pointer appearance-none"
               >
-                <option value="All">Any Rooms</option>
-                <option value="2">1 – 2 Beds</option>
-                <option value="3">3 Beds</option>
-                <option value="4+">4+ Beds</option>
+                <option value="All">Any Layout</option>
+                <option value="plot">Open Plot / Land</option>
+                <option value="2">1 – 2 Bedrooms</option>
+                <option value="3">3 Bedrooms</option>
+                <option value="4+">4+ Bedrooms</option>
               </select>
             </div>
 
             {/* Property Type */}
             <div className="lg:col-span-2">
               <label className="block text-[10px] uppercase font-bold tracking-wider text-[#717171] px-3 mb-1">
-                Type
+                Property Type
               </label>
               <select
                 value={selectedType}
@@ -217,18 +216,21 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                 <option value="Apartment">Apartment</option>
                 <option value="Villa">Villa</option>
                 <option value="Penthouse">Penthouse</option>
+                <option value="Mountain Residence">Mountain Residence</option>
+                <option value="Plot / Land">Plot / Land</option>
+                <option value="Commercial">Commercial</option>
               </select>
             </div>
 
-            {/* Search Input / Reset */}
+            {/* Search Input */}
             <div className="lg:col-span-2 flex flex-col justify-end">
               <label className="block text-[10px] uppercase font-bold tracking-wider text-transparent mb-1 hidden lg:block">
-                Action
+                Search
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Keyword search..."
+                  placeholder="Keyword or city..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full bg-white pl-9 pr-3 py-2.5 rounded-full border border-neutral-200 text-xs text-[#121212] focus:outline-none focus:border-[#121212]"
@@ -239,7 +241,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
           </div>
         </div>
 
-        {/* Results Count & Active Filters Pills */}
+        {/* Results Count & Active Filters Reset */}
         <div className="flex items-center justify-between text-xs text-[#717171] px-2">
           <span>
             Showing <strong className="text-[#121212]">{filteredProperties.length}</strong> available properties
@@ -253,7 +255,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                 setPriceRange('All');
                 setSearchTerm('');
               }}
-              className="text-[#121212] font-semibold underline hover:opacity-75"
+              className="text-[#121212] font-semibold underline hover:opacity-75 cursor-pointer"
             >
               Reset Filters
             </button>
@@ -261,29 +263,25 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
         </div>
 
         {/* ========================================================= */}
-        {/* INTERACTIVE MAP VIEW (Matching Screenshot 5)              */}
+        {/* INTERACTIVE MAP VIEW                                      */}
         {/* ========================================================= */}
         {viewMode === 'map' && (
           <div className="rounded-[28px] overflow-hidden border border-neutral-200 bg-neutral-50 shadow-sm grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
             {/* Interactive Vector Real Estate Map */}
             <div className="lg:col-span-7 relative bg-[#eef2f5] p-6 flex flex-col justify-between overflow-hidden min-h-[400px]">
-              {/* Map Background Graphic / Topographic contours */}
               <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:16px_16px]" />
 
-              {/* Top Map Location Badge */}
               <div className="relative z-10 flex items-center justify-between">
                 <div className="bg-white/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-neutral-200 flex items-center gap-2 text-xs font-bold text-[#121212]">
                   <MapPin className="w-3.5 h-3.5 text-[#121212]" />
-                  <span>Skardu Valley, Gilgit-Baltistan</span>
+                  <span>Skardu &amp; Northern Sectors</span>
                 </div>
                 <div className="text-[11px] font-semibold text-neutral-500 bg-white/80 px-3 py-1 rounded-full">
-                  Interactive Pin Selection
+                  Select Pin to View Price
                 </div>
               </div>
 
-              {/* Stylized Vector Map Polygon & Interactive Price Pins (Screenshot 5) */}
               <div className="relative z-10 my-auto w-full max-w-md mx-auto aspect-square flex items-center justify-center">
-                {/* Freeform Region Shape (from reference Screenshot 5) */}
                 <svg
                   viewBox="0 0 400 400"
                   className="w-full h-full drop-shadow-sm"
@@ -299,10 +297,8 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                   />
                 </svg>
 
-                {/* Floating Interactive Map Price Markers */}
                 {filteredProperties.map((prop, idx) => {
                   const isSelected = activeMapProperty?.id === prop.id;
-                  // Calculate mock layout positions around the region
                   const positions = [
                     { top: '25%', left: '30%' },
                     { top: '42%', left: '50%' },
@@ -318,32 +314,31 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                       key={prop.id}
                       onClick={() => setSelectedMapProperty(prop)}
                       style={{ top: pos.top, left: pos.left }}
-                      className={`absolute z-20 px-3 py-1.5 rounded-full text-xs font-bold transition-all transform -translate-x-1/2 -translate-y-1/2 cursor-pointer shadow-md ${
+                      className={`absolute z-20 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all transform -translate-x-1/2 -translate-y-1/2 cursor-pointer shadow-md whitespace-nowrap ${
                         isSelected
                           ? 'bg-[#121212] text-white scale-110 ring-4 ring-[#CBCEED]'
                           : 'bg-white text-[#121212] hover:bg-neutral-100 hover:scale-105'
                       }`}
                     >
-                      <span>from ${prop.pricePerNight} / night</span>
+                      <span>{prop.price}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Map Footer Note */}
               <div className="relative z-10 flex items-center justify-between text-xs text-neutral-500">
-                <span>Indus & Shigar River Confluence</span>
-                <span>Elevation: 2,228 m</span>
+                <span>SRS Verified Real Estate Holdings</span>
+                <span>Clear Title &amp; Registry</span>
               </div>
             </div>
 
-            {/* Side Property Preview Card (Matching Screenshot 5) */}
+            {/* Side Property Preview Card */}
             {activeMapProperty && (
               <div className="lg:col-span-5 bg-white p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-neutral-200">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#717171]">
-                      Selected Residence
+                      Selected Property
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold text-[#121212]">
                       <Star className="w-3.5 h-3.5 fill-[#121212] text-[#121212]" />
@@ -372,12 +367,22 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs font-semibold text-[#121212] py-2 border-y border-neutral-100">
-                    <span>{activeMapProperty.bedrooms} Bedrooms</span>
-                    <span>·</span>
-                    <span>{activeMapProperty.bathrooms} Bathrooms</span>
-                    <span>·</span>
-                    <span>{activeMapProperty.areaSqm} m² ({activeMapProperty.areaSqFt} sq ft)</span>
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#121212] py-2 border-y border-neutral-100">
+                    {activeMapProperty.bedrooms > 0 && (
+                      <>
+                        <span>{activeMapProperty.bedrooms} Bedrooms</span>
+                        <span>·</span>
+                      </>
+                    )}
+                    {activeMapProperty.bathrooms > 0 && (
+                      <>
+                        <span>{activeMapProperty.bathrooms} Bathrooms</span>
+                        <span>·</span>
+                      </>
+                    )}
+                    <span>
+                      {activeMapProperty.areaSqFt.toLocaleString()} sq ft ({activeMapProperty.areaSqm} m²)
+                    </span>
                   </div>
 
                   <p className="text-xs text-[#717171] leading-relaxed line-clamp-3">
@@ -388,11 +393,10 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                 <div className="pt-6 mt-6 border-t border-neutral-100 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-bold text-[#717171] block">
-                      Starting from
+                      Total Purchase Price
                     </span>
                     <span className="text-2xl font-extrabold text-[#121212]">
-                      ${activeMapProperty.pricePerNight}
-                      <span className="text-xs font-normal text-[#717171]"> / night</span>
+                      {activeMapProperty.price}
                     </span>
                   </div>
 
@@ -400,7 +404,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                     onClick={() => onSelectProperty(activeMapProperty.slug)}
                     className="px-6 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 transition-colors cursor-pointer flex items-center gap-2"
                   >
-                    <span>Show details</span>
+                    <span>View Property</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -414,7 +418,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
         {/* ========================================================= */}
         {viewMode === 'grid' && (
           <div className="space-y-16">
-            {/* Section 1: Available Residentials */}
+            {/* Section 1: Available Properties & Plots */}
             {availableResidentials.length > 0 && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
@@ -439,6 +443,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                         <button
                           onClick={(e) => toggleFavorite(e, property.id)}
                           className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-[#121212] hover:bg-white shadow transition-colors cursor-pointer"
+                          aria-label="Save property"
                         >
                           <Heart
                             className={`w-4 h-4 ${
@@ -448,7 +453,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                             }`}
                           />
                         </button>
-                        <div className="absolute bottom-4 left-4">
+                        <div className="absolute bottom-4 left-4 flex items-center gap-2">
                           <span className="px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-sm text-xs font-bold text-[#121212] shadow-sm">
                             {property.type}
                           </span>
@@ -462,6 +467,10 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                               {property.name}
                             </h3>
                             <p className="text-xs text-[#717171] mt-1">{property.address}</p>
+                            <p className="text-[11px] font-mono text-[#717171] mt-1 flex items-center gap-1">
+                              <Link2 className="w-3 h-3" />
+                              <span>/property/{property.slug}</span>
+                            </p>
                           </div>
                           <div className="flex items-center gap-1 text-xs font-bold text-[#121212] shrink-0 bg-neutral-100 px-2.5 py-1 rounded-full">
                             <Star className="w-3.5 h-3.5 fill-[#121212] text-[#121212]" />
@@ -472,7 +481,7 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                         <div className="grid grid-cols-2 gap-4 py-3 border-y border-neutral-100 text-xs">
                           <div>
                             <span className="text-neutral-400 block uppercase text-[10px] font-bold">
-                              Completion Date
+                              Possession / Handover
                             </span>
                             <span className="font-bold text-[#121212]">
                               {property.completionDate}
@@ -480,10 +489,13 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                           </div>
                           <div>
                             <span className="text-neutral-400 block uppercase text-[10px] font-bold">
-                              Nightly Rate
+                              Property / Plot Size
                             </span>
-                            <span className="font-bold text-[#121212]">
-                              from ${property.pricePerNight} / night
+                            <span className="font-bold text-[#121212] flex items-center gap-1">
+                              <Maximize2 className="w-3 h-3 text-[#717171]" />
+                              <span>
+                                {property.areaSqFt.toLocaleString()} sq ft ({property.areaSqm} m²)
+                              </span>
                             </span>
                           </div>
                         </div>
@@ -495,15 +507,15 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                         <div className="pt-2 flex items-center justify-between">
                           <div>
                             <span className="text-[10px] uppercase font-bold text-neutral-400 block">
-                              Purchase Price
+                              Total Purchase Price
                             </span>
                             <span className="text-xl font-extrabold text-[#121212]">
                               {property.price}
                             </span>
                           </div>
 
-                          <button className="px-5 py-2.5 rounded-full bg-[#121212] group-hover:bg-black/85 text-white text-xs font-bold transition-colors flex items-center gap-2">
-                            <span>Check Availability</span>
+                          <button className="px-5 py-2.5 rounded-full bg-[#121212] group-hover:bg-black/85 text-white text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer">
+                            <span>View Property</span>
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -536,6 +548,11 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                           alt={property.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
+                        <div className="absolute top-3 left-3">
+                          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-[#121212] shadow-sm">
+                            {property.type}
+                          </span>
+                        </div>
                         <button
                           onClick={(e) => toggleFavorite(e, property.id)}
                           className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-[#121212] hover:bg-white shadow transition-colors cursor-pointer"
@@ -550,25 +567,36 @@ export const PropertiesPage: React.FC<PropertiesPageProps> = ({
                         </button>
                       </div>
 
-                      <div className="p-5 space-y-3">
-                        <div className="flex items-baseline justify-between">
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-baseline justify-between gap-2">
                           <span className="text-xl font-extrabold text-[#121212]">
                             {property.price}
                           </span>
                           <span className="text-xs font-semibold text-[#717171]">
-                            {property.areaSqm} m²
+                            {property.areaSqFt.toLocaleString()} sq ft
                           </span>
                         </div>
 
+                        <h3 className="text-sm font-bold text-[#121212] truncate">
+                          {property.name}
+                        </h3>
                         <p className="text-xs text-[#717171] truncate">{property.address}</p>
 
-                        <div className="flex items-center gap-2 pt-1">
-                          <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-700">
-                            {property.bedrooms} bedroom
-                          </span>
-                          <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-700">
-                            {property.bathrooms} bathroom
-                          </span>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {property.bedrooms > 0 ? (
+                            <>
+                              <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-700">
+                                {property.bedrooms} Bed
+                              </span>
+                              <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-700">
+                                {property.bathrooms} Bath
+                              </span>
+                            </>
+                          ) : (
+                            <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-700">
+                              {property.areaSqm} m² Land / Space
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>

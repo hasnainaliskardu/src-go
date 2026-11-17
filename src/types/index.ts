@@ -26,7 +26,7 @@ export interface Property {
   drawTotal?: string;
   description: string;
   shortDescription: string;
-  type: 'Apartment' | 'Villa' | 'Penthouse' | 'Mountain Residence';
+  type: 'Apartment' | 'Villa' | 'Penthouse' | 'Mountain Residence' | 'Plot / Land' | 'Commercial';
   bedrooms: number;
   bathrooms: number;
   areaSqFt: number;

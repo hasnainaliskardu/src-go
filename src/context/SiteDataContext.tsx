@@ -4,6 +4,9 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   signOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
 } from 'firebase/auth';
 import {
   SiteContentData,
@@ -43,17 +46,6 @@ const CMS_STORAGE_KEY = 'srs_cms_data_v1';
 const BOOKINGS_STORAGE_KEY = 'srs_bookings_v1';
 const ADMIN_TOKEN_KEY = 'srs_admin_token_v1';
 const ADMIN_EMAIL_KEY = 'srs_admin_email_v1';
-const LOCAL_ADMIN_CREDS_KEY = 'srs_admin_local_creds_v2';
-
-interface LocalAdminCreds {
-  email: string;
-  password: string;
-}
-
-const DEFAULT_LOCAL_CREDS: LocalAdminCreds = {
-  email: 'admin@srspakistan.com',
-  password: 'SRS@2026',
-};
 
 export interface BookingCreateResult extends MeetingBooking {
   emailDispatched?: boolean;
@@ -72,7 +64,7 @@ interface SiteDataContextValue {
   adminEmail: string | null;
   authorizedAdmins: string[];
   loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  loginWithGoogle: (expectedEmail: string) => Promise<{ ok: boolean; error?: string }>;
   logoutAdmin: () => Promise<void>;
   changeAdminPassword: (
     currentPassword: string,
@@ -351,27 +343,46 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [isFirebaseAdmin, hasServerBackend, adminToken]);
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (expectedEmail: string) => {
+    const cleanExpected = expectedEmail.trim().toLowerCase();
+    if (!cleanExpected || !cleanExpected.includes('@')) {
+      return { ok: false, error: 'Enter your authorized corporate or owner email first.' };
+    }
+
     try {
+      googleAuthProvider.setCustomParameters({
+        login_hint: cleanExpected,
+        prompt: 'select_account',
+      });
       const cred = await signInWithPopup(auth, googleAuthProvider);
-      const email = cred.user.email || '';
-      const authorized = await isEmailAuthorizedAdmin(email, cred.user.emailVerified);
+      const signedInEmail = (cred.user.email || '').trim().toLowerCase();
+
+      if (signedInEmail !== cleanExpected) {
+        await signOut(auth);
+        return {
+          ok: false,
+          error: `Selected Google account (${signedInEmail}) does not match the authorized email entered.`,
+        };
+      }
+
+      const authorized = await isEmailAuthorizedAdmin(signedInEmail, cred.user.emailVerified);
       if (!authorized) {
         await signOut(auth);
         return {
           ok: false,
-          error: `Account "${email}" is not authorized as an SRS Admin. Ask an owner to invite this email in SEO & Security.`,
+          error: 'Access Denied: Only authorized SRS & Co (Pvt) Ltd owners and invited staff may enter.',
         };
       }
+
       setIsFirebaseAdmin(true);
-      setAdminEmail(email.toLowerCase());
-      localStorage.setItem(ADMIN_EMAIL_KEY, email.toLowerCase());
+      setAdminEmail(signedInEmail);
+      localStorage.setItem(ADMIN_EMAIL_KEY, signedInEmail);
       setCloudConnected(true);
       return { ok: true };
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+      const msg = err instanceof Error ? err.message : 'Verification failed.';
       if (msg.includes('popup-closed-by-user')) {
-        return { ok: false, error: 'Sign-in popup was closed before completing.' };
+        return { ok: false, error: 'Verification popup was closed before completing.' };
       }
       return { ok: false, error: msg };
     }
@@ -379,8 +390,43 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const loginAdmin = async (email: string, password: string) => {
     const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { ok: false, error: 'Email and password are required.' };
+    }
 
-    // 1. Try Express backend auth if available (AI Studio / Node deployment)
+    // 1. Try Firebase Email/Password auth first for cloud-synced admin accounts
+    try {
+      const fbCred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      if (!fbCred.user.emailVerified) {
+        await signOut(auth);
+        return {
+          ok: false,
+          error: 'Email address is not verified in Firebase Authentication. Verify your email or use Owner Cloud Verification.',
+        };
+      }
+      const authorized = await isEmailAuthorizedAdmin(fbCred.user.email, fbCred.user.emailVerified);
+      if (!authorized) {
+        await signOut(auth);
+        return {
+          ok: false,
+          error: 'Access Denied: This email is not on the SRS Admin allowlist.',
+        };
+      }
+      setIsFirebaseAdmin(true);
+      setAdminEmail(cleanEmail);
+      localStorage.setItem(ADMIN_EMAIL_KEY, cleanEmail);
+      setCloudConnected(true);
+      return { ok: true };
+    } catch (fbErr) {
+      const code = (fbErr as { code?: string })?.code || '';
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        if (!hasServerBackend) {
+          return { ok: false, error: 'Invalid corporate email or password.' };
+        }
+      }
+    }
+
+    // 2. Try Express server-side scrypt auth if running with Node backend
     if (hasServerBackend) {
       const res = await safeFetchJson('/api/admin/login', {
         method: 'POST',
@@ -411,39 +457,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // 2. Try Firebase Email/Password auth if enabled in Firebase Console
-    try {
-      const fbCred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-      const authorized = await isEmailAuthorizedAdmin(fbCred.user.email, true);
-      if (authorized) {
-        setIsFirebaseAdmin(true);
-        setAdminEmail(cleanEmail);
-        localStorage.setItem(ADMIN_EMAIL_KEY, cleanEmail);
-        return { ok: true };
-      }
-    } catch {
-      // Fall through to configured corporate fallback if Email/Password isn't toggled in Firebase
-    }
-
-    // 3. Static fallback check
-    let creds = DEFAULT_LOCAL_CREDS;
-    try {
-      const saved = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
-      if (saved) creds = JSON.parse(saved);
-    } catch {
-      creds = DEFAULT_LOCAL_CREDS;
-    }
-
-    if (cleanEmail === creds.email.toLowerCase() && password === creds.password) {
-      const localToken = `local-${Date.now()}`;
-      localStorage.setItem(ADMIN_TOKEN_KEY, localToken);
-      localStorage.setItem(ADMIN_EMAIL_KEY, creds.email);
-      setAdminToken(localToken);
-      setAdminEmail(creds.email);
-      return { ok: true };
-    }
-
-    return { ok: false, error: 'Invalid email or password.' };
+    return {
+      ok: false,
+      error: 'Invalid credentials or unauthorized account. Only authorized SRS & Co staff may access this portal.',
+    };
   };
 
   const logoutAdmin = async () => {
@@ -488,34 +505,35 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           localStorage.setItem(ADMIN_EMAIL_KEY, res.data.email);
           setAdminEmail(res.data.email);
         }
-        localStorage.setItem(
-          LOCAL_ADMIN_CREDS_KEY,
-          JSON.stringify({
-            email: res.data?.email || adminEmail || DEFAULT_LOCAL_CREDS.email,
-            password: newPassword,
-          })
-        );
         return { ok: true };
       }
     }
 
-    let creds = DEFAULT_LOCAL_CREDS;
-    try {
-      const saved = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
-      if (saved) creds = JSON.parse(saved);
-    } catch {
-      creds = DEFAULT_LOCAL_CREDS;
+    if (auth.currentUser && auth.currentUser.email) {
+      const usesPasswordProvider = auth.currentUser.providerData.some(
+        (p) => p.providerId === 'password'
+      );
+      if (!usesPasswordProvider) {
+        return {
+          ok: false,
+          error:
+            'Your session uses verified Google Owner authentication. Password changes apply to Email/Password accounts in Firebase Console.',
+        };
+      }
+      try {
+        const cred = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+        await reauthenticateWithCredential(auth.currentUser, cred);
+        await updatePassword(auth.currentUser, newPassword);
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Current password is incorrect.',
+        };
+      }
     }
 
-    if (currentPassword !== creds.password) {
-      return { ok: false, error: 'Current password is incorrect.' };
-    }
-
-    const nextEmail = newEmail && newEmail.trim() ? newEmail.trim().toLowerCase() : creds.email;
-    localStorage.setItem(LOCAL_ADMIN_CREDS_KEY, JSON.stringify({ email: nextEmail, password: newPassword }));
-    localStorage.setItem(ADMIN_EMAIL_KEY, nextEmail);
-    setAdminEmail(nextEmail);
-    return { ok: true };
+    return { ok: false, error: 'Active password-authenticated session required.' };
   };
 
   const inviteAdminEmail = async (email: string) => {

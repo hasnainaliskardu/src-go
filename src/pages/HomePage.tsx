@@ -612,21 +612,29 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                   <p className="text-xs text-[#121212]/80">{featuredResidential.address}</p>
 
-                  <div className="pt-3 flex items-center gap-6 text-xs">
+                  <div className="pt-3 flex flex-wrap items-center gap-6 text-xs">
                     <div>
                       <span className="block text-[10px] uppercase tracking-wider text-[#121212]/60">
-                        Completion date
+                        Total Price
                       </span>
-                      <span className="font-bold text-[#121212] text-sm">
-                        {featuredResidential.completionDate}
+                      <span className="font-extrabold text-[#121212] text-base">
+                        {featuredResidential.price}
                       </span>
                     </div>
                     <div>
                       <span className="block text-[10px] uppercase tracking-wider text-[#121212]/60">
-                        Price
+                        Area Size
                       </span>
-                      <span className="font-extrabold text-[#121212] text-base">
-                        {featuredResidential.price}
+                      <span className="font-bold text-[#121212] text-sm">
+                        {featuredResidential.areaSqFt.toLocaleString()} sq ft ({featuredResidential.areaSqm} m²)
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-[#121212]/60">
+                        Possession
+                      </span>
+                      <span className="font-bold text-[#121212] text-sm">
+                        {featuredResidential.completionDate}
                       </span>
                     </div>
                   </div>

@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   Plus,
+  ShieldAlert,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { BrandLogo } from '../components/common/BrandLogo';
@@ -74,6 +75,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   // Login Form State
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [showOwnerGate, setShowOwnerGate] = useState(false);
+  const [ownerVerifyEmail, setOwnerVerifyEmail] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -90,17 +93,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleOwnerCloudVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
     setLoginError(null);
     setIsLoggingIn(true);
-    const res = await loginWithGoogle();
+    const res = await loginWithGoogle(ownerVerifyEmail);
     setIsLoggingIn(false);
     if (!res.ok) {
-      setLoginError(res.error || 'Google Sign-In failed.');
+      setLoginError(res.error || 'Owner verification failed.');
     }
   };
 
-  // Unauthenticated View: Corporate Admin Login Gate
+  // Unauthenticated View: Restricted Corporate Admin Portal
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#fafafa] text-[#121212] flex flex-col justify-between p-4 sm:p-8 font-sans">
@@ -115,7 +119,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               className="h-12 sm:h-14 w-auto max-w-[180px] object-contain"
             />
             <span className="hidden sm:inline-block text-[10px] font-bold tracking-widest text-[#717171] uppercase border-l border-neutral-200 pl-3">
-              CMS Admin Portal
+              Restricted Admin Portal
             </span>
           </button>
 
@@ -130,14 +134,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         <div className="max-w-md w-full mx-auto my-auto py-8">
           <div className="bg-white rounded-[28px] border border-neutral-200 p-8 sm:p-10 shadow-sm space-y-6">
             <div className="space-y-2">
-              <span className="px-3 py-1 rounded-full bg-[#CBCEED] text-[#121212] text-[10px] font-extrabold uppercase tracking-wider inline-block">
-                Marketing & Operations CMS
+              <span className="px-3 py-1 rounded-full bg-[#CBCEED] text-[#121212] text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
+                <ShieldAlert className="w-3 h-3" />
+                <span>Authorized Personnel Only</span>
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#121212] tracking-tight">
-                Sign in to SRS Admin
+                SRS Corporate Admin
               </h1>
               <p className="text-xs text-[#717171]">
-                Manage properties, construction projects, hero slides, corporate copy, and booked calls.
+                Restricted access for verified SRS &amp; Co (Pvt) Ltd owners and authorized company executives.
               </p>
             </div>
 
@@ -147,33 +152,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={isLoggingIn}
-              className="w-full py-3 px-4 rounded-full border-2 border-[#121212] bg-white hover:bg-[#CBCEED]/30 text-[#121212] text-xs font-extrabold flex items-center justify-center gap-2.5 cursor-pointer transition-colors disabled:opacity-60"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
-              </svg>
-              <span>Continue with Google (Cloud Sync)</span>
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-neutral-200" />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#717171]">
-                Or Corporate Password
-              </span>
-              <div className="h-px flex-1 bg-neutral-200" />
-            </div>
-
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#121212] mb-1.5">
-                  Admin Email
+                  Corporate / Admin Email
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-[#717171] absolute left-3.5 top-3" />
@@ -182,7 +164,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="admin@srspakistan.com"
+                    placeholder="Enter authorized email"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold focus:outline-none focus:border-[#121212]"
                   />
                 </div>
@@ -199,7 +181,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="Enter admin password"
+                    placeholder="Enter your password"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold focus:outline-none focus:border-[#121212]"
                   />
                 </div>
@@ -210,18 +192,63 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 disabled={isLoggingIn}
                 className="w-full py-3.5 rounded-full bg-[#121212] hover:bg-black/85 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer transition-colors disabled:opacity-60"
               >
-                {isLoggingIn ? 'Signing In...' : 'Sign In to Dashboard'}
+                {isLoggingIn ? 'Verifying...' : 'Sign In to Dashboard'}
               </button>
             </form>
 
-            <p className="text-[11px] text-[#717171] text-center pt-1">
-              Use Google Sign-In for instant Firestore Cloud writes across Vercel &amp; live devices.
-            </p>
+            {/* Secondary Owner/Team Cloud Verification (strict email match required) */}
+            <div className="pt-3 border-t border-neutral-100">
+              {!showOwnerGate ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginError(null);
+                    setShowOwnerGate(true);
+                  }}
+                  className="w-full text-center text-[11px] font-bold text-[#717171] hover:text-[#121212] underline cursor-pointer"
+                >
+                  Owner / Invited Team Cloud Verification →
+                </button>
+              ) : (
+                <form onSubmit={handleOwnerCloudVerify} className="space-y-3 pt-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold text-[#121212]">
+                      Owner &amp; Team Allowlist Verification
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowOwnerGate(false)}
+                      className="text-[11px] font-semibold text-[#717171] hover:text-[#121212] cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#717171]">
+                    Enter your pre-authorized owner or staff Google email before verifying identity. Unauthorized accounts are automatically blocked.
+                  </p>
+                  <input
+                    type="email"
+                    required
+                    value={ownerVerifyEmail}
+                    onChange={(e) => setOwnerVerifyEmail(e.target.value)}
+                    placeholder="Authorized owner / staff email"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold focus:outline-none focus:border-[#121212]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isLoggingIn}
+                    className="w-full py-2.5 px-4 rounded-full border border-[#121212] bg-neutral-50 hover:bg-[#CBCEED]/40 text-[#121212] text-xs font-extrabold cursor-pointer transition-colors disabled:opacity-60"
+                  >
+                    {isLoggingIn ? 'Checking Authorization...' : 'Verify Identity & Sync'}
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="text-center text-[11px] text-[#717171]">
-          {siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'} · srspakistan.com · Content Management System
+          {siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'} · srspakistan.com · Protected Management Console
         </div>
       </div>
     );
@@ -396,8 +423,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 : backendMode === 'server'
                 ? 'Server Database Synced'
                 : backendMode === 'firebase'
-                ? 'Cloud Read (Sign In w/ Google to Sync)'
-                : 'Browser Storage Mode'}
+                ? 'Authorized Session (Owner Cloud Sync Inactive)'
+                : 'Local Admin Mode'}
             </span>
             <button
               onClick={() => onNavigate('/')}

@@ -10,6 +10,10 @@ import {
   BedDouble,
   Bath,
   Maximize2,
+  Link2,
+  Copy,
+  Check,
+  RefreshCw,
 } from 'lucide-react';
 import { Property, PropertyUnit } from '../../types';
 import { ImagePickerField } from './ImagePickerField';
@@ -21,24 +25,35 @@ interface PropertiesTabProps {
   onDelete: (id: string) => Promise<void>;
 }
 
+function slugifyName(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function makeEmptyProperty(): Property {
   const uid = Date.now();
+  const defaultName = 'New Karakoram Residence';
   return {
     id: `prop-${uid}`,
-    slug: `new-residence-${uid}`,
-    name: 'New Karakoram Residence',
+    slug: `${slugifyName(defaultName)}-${String(uid).slice(-4)}`,
+    name: defaultName,
     address: 'Upper Kachura Boulevard, Skardu',
     city: 'Skardu',
     region: 'Gilgit-Baltistan',
-    price: '$24,000',
-    numericPrice: 24000,
-    pricePerNight: 85,
+    price: '$25,000',
+    numericPrice: 25000,
+    pricePerNight: 2500,
     rating: 4.9,
     reviewsCount: 12,
-    completionDate: 'Q4 2025',
+    completionDate: 'Q4 2026',
     description:
-      'Architecturally engineered mountain residence featuring thermal triple glazing, heated hardwood floors, and panoramic views of the Karakoram peaks.',
-    shortDescription: 'Luxury residential apartment with panoramic alpine views.',
+      'Prime real estate property developed by SRS & Co (Pvt) Ltd featuring verified ownership title, full utilities, and modern architectural standards.',
+    shortDescription: 'Verified SRS real estate listing with clear ownership title & payment plan.',
     type: 'Apartment',
     bedrooms: 2,
     bathrooms: 2,
@@ -55,21 +70,21 @@ function makeEmptyProperty(): Property {
     units: [
       {
         id: `unit-${uid}-1`,
-        name: 'Suite 101',
-        type: 'Panoramic 2-Bed',
-        pricePerNight: 85,
+        name: 'Unit 101',
+        type: 'Standard Allocation',
+        pricePerNight: 25000,
         available: true,
         bedrooms: 2,
         bathrooms: 2,
         areaSqFt: 1150,
-        features: ['Mountain Terrace', 'Heated Floors'],
+        features: ['Verified Title', 'Utilities Ready'],
       },
     ],
-    amenities: ['Panoramic Balcony', 'Geothermal Heating', 'High-Speed Fiber', '24/7 Concierge'],
+    amenities: ['Verified Registry Title', 'Utilities & Power Backup', '24/7 Security', 'Gated Sector Access'],
     coordinates: { lat: 35.2971, lng: 75.6333 },
-    cleaningFee: 85,
-    taxRate: 0.125,
-    weeklyDiscountPercent: 12,
+    cleaningFee: 0,
+    taxRate: 0.02,
+    weeklyDiscountPercent: 0,
   };
 }
 
@@ -82,8 +97,10 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
   const [search, setSearch] = useState('');
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isCreating, setIsCreating] = useState(false);
+  const [slugLockedManual, setSlugLockedManual] = useState(false);
   const [amenitiesText, setAmenitiesText] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = properties.filter((p) => {
     const q = search.trim().toLowerCase();
@@ -92,14 +109,41 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
       p.name.toLowerCase().includes(q) ||
       p.address.toLowerCase().includes(q) ||
       p.city.toLowerCase().includes(q) ||
-      p.type.toLowerCase().includes(q)
+      p.type.toLowerCase().includes(q) ||
+      p.slug.toLowerCase().includes(q)
     );
   });
 
   const openEditor = (prop: Property, creating = false) => {
     setIsCreating(creating);
+    setSlugLockedManual(!creating);
     setEditingProperty(JSON.parse(JSON.stringify(prop)));
     setAmenitiesText(prop.amenities.join(', '));
+  };
+
+  const handleCopyPropertyUrl = (slug: string, id: string) => {
+    const origin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://srspakistan.com';
+    const fullUrl = `${origin}/property/${slug}`;
+    navigator.clipboard?.writeText(fullUrl).catch(() => {});
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleNameChange = (nextName: string) => {
+    if (!editingProperty) return;
+    if (isCreating && !slugLockedManual) {
+      const generated = slugifyName(nextName);
+      setEditingProperty({
+        ...editingProperty,
+        name: nextName,
+        slug: generated || `property-${Date.now()}`,
+      });
+    } else {
+      setEditingProperty({ ...editingProperty, name: nextName });
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -107,11 +151,9 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
     if (!editingProperty) return;
 
     const cleanSlug =
-      editingProperty.slug.trim() ||
-      editingProperty.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+      slugifyName(editingProperty.slug) ||
+      slugifyName(editingProperty.name) ||
+      `property-${Date.now()}`;
 
     const cleanImages = editingProperty.images.filter((url) => url.trim().length > 0);
     const finalized: Property = {
@@ -143,20 +185,23 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
 
   const handleAddUnit = () => {
     if (!editingProperty) return;
+    const isPlot = editingProperty.type === 'Plot / Land';
     setEditingProperty({
       ...editingProperty,
       units: [
         ...editingProperty.units,
         {
           id: `unit-${Date.now()}`,
-          name: `Suite ${editingProperty.units.length + 101}`,
-          type: 'Executive Residence',
-          pricePerNight: editingProperty.pricePerNight,
+          name: isPlot
+            ? `Plot #${editingProperty.units.length + 1}`
+            : `Unit ${editingProperty.units.length + 101}`,
+          type: isPlot ? 'Corner / Standard Plot' : 'Executive Residence',
+          pricePerNight: editingProperty.numericPrice,
           available: true,
           bedrooms: editingProperty.bedrooms,
           bathrooms: editingProperty.bathrooms,
           areaSqFt: editingProperty.areaSqFt,
-          features: ['Panoramic Balcony'],
+          features: ['Verified Title'],
         },
       ],
     });
@@ -170,6 +215,10 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
     });
   };
 
+  const previewSlug = editingProperty
+    ? slugifyName(editingProperty.slug) || slugifyName(editingProperty.name) || 'property-slug'
+    : '';
+
   return (
     <div className="space-y-6">
       {/* Header Bar */}
@@ -179,7 +228,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
             Properties Portfolio ({properties.length})
           </h2>
           <p className="text-xs text-[#717171]">
-            Add new residences, update prices, photos, completion dates, or delete listed properties.
+            List apartments, plots/land, villas, or commercial properties. URLs auto-generate from property name.
           </p>
         </div>
 
@@ -190,7 +239,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search properties..."
+              placeholder="Search properties or URL..."
               className="pl-9 pr-4 py-2 rounded-full border border-neutral-200 text-xs bg-neutral-50 focus:bg-white focus:outline-none focus:border-[#121212]"
             />
           </div>
@@ -208,117 +257,153 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
 
       {/* Properties Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-        {filtered.map((prop) => (
-          <div
-            key={prop.id}
-            className="bg-white rounded-2xl border border-neutral-200 overflow-hidden flex flex-col justify-between"
-          >
-            <div>
-              <div className="h-44 relative bg-neutral-100">
-                <img
-                  src={prop.images[0]}
-                  alt={prop.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-[#121212]">
-                    {prop.type}
-                  </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                      prop.isUpcoming
-                        ? 'bg-[#CBCEED] text-[#121212]'
-                        : 'bg-[#121212] text-white'
-                    }`}
-                  >
-                    {prop.isUpcoming ? 'Upcoming' : 'Available'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 space-y-3">
-                <div>
-                  <h3 className="text-base font-extrabold text-[#121212]">{prop.name}</h3>
-                  <p className="text-xs text-[#717171] flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{prop.address}</span>
-                  </p>
+        {filtered.map((prop) => {
+          const isPlot = prop.type === 'Plot / Land' || (prop.bedrooms === 0 && prop.bathrooms === 0);
+          return (
+            <div
+              key={prop.id}
+              className="bg-white rounded-2xl border border-neutral-200 overflow-hidden flex flex-col justify-between"
+            >
+              <div>
+                <div className="h-44 relative bg-neutral-100">
+                  <img
+                    src={prop.images[0]}
+                    alt={prop.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <span className="px-2.5 py-1 rounded-full bg-white/95 text-[10px] font-bold text-[#121212]">
+                      {prop.type}
+                    </span>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        prop.isUpcoming
+                          ? 'bg-[#CBCEED] text-[#121212]'
+                          : 'bg-[#121212] text-white'
+                      }`}
+                    >
+                      {prop.isUpcoming ? 'Upcoming' : 'Available'}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs py-2.5 border-y border-neutral-100">
+                <div className="p-5 space-y-3">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#717171] block">
-                      Purchase Price
-                    </span>
-                    <span className="font-extrabold text-[#121212] tabular-nums">{prop.price}</span>
+                    <h3 className="text-base font-extrabold text-[#121212]">{prop.name}</h3>
+                    <p className="text-xs text-[#717171] flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{prop.address}</span>
+                    </p>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-[#717171] block">
-                      Nightly Rate
-                    </span>
-                    <span className="font-bold text-[#121212] tabular-nums">
-                      ${prop.pricePerNight} / night
-                    </span>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-4 text-[11px] font-semibold text-[#717171] tabular-nums">
-                  <span className="flex items-center gap-1">
-                    <BedDouble className="w-3.5 h-3.5" /> {prop.bedrooms} Beds
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Bath className="w-3.5 h-3.5" /> {prop.bathrooms} Baths
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Maximize2 className="w-3.5 h-3.5" /> {prop.areaSqm} m²
-                  </span>
+                  {/* Direct Property URL Pill */}
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200/80 text-[11px]">
+                    <span className="flex items-center gap-1.5 font-mono text-[#121212] truncate">
+                      <Link2 className="w-3 h-3 text-[#717171] shrink-0" />
+                      <span className="truncate">/property/{prop.slug}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPropertyUrl(prop.slug, prop.id)}
+                      className="px-2 py-1 rounded-md bg-white border border-neutral-200 hover:border-[#121212] text-[10px] font-bold text-[#121212] flex items-center gap-1 shrink-0 cursor-pointer"
+                      title="Copy Full Property URL"
+                    >
+                      {copiedId === prop.id ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Copy URL</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs py-2.5 border-y border-neutral-100">
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-[#717171] block">
+                        Total Price
+                      </span>
+                      <span className="font-extrabold text-[#121212] text-sm tabular-nums">
+                        {prop.price}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase font-bold text-[#717171] block">
+                        Area Size
+                      </span>
+                      <span className="font-bold text-[#121212] tabular-nums">
+                        {prop.areaSqFt.toLocaleString()} sq ft ({prop.areaSqm} m²)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-[11px] font-semibold text-[#717171] tabular-nums">
+                    {!isPlot && (
+                      <>
+                        <span className="flex items-center gap-1">
+                          <BedDouble className="w-3.5 h-3.5" /> {prop.bedrooms} Beds
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Bath className="w-3.5 h-3.5" /> {prop.bathrooms} Baths
+                        </span>
+                      </>
+                    )}
+                    <span className="flex items-center gap-1">
+                      <Maximize2 className="w-3.5 h-3.5" /> {prop.units.length}{' '}
+                      {prop.units.length === 1 ? 'Unit / Plot' : 'Units / Plots'}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="px-5 pb-5 pt-2 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openEditor(prop, false)}
-                className="flex-1 py-2 rounded-full bg-neutral-100 hover:bg-[#CBCEED] text-[#121212] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>Edit</span>
-              </button>
-
-              {confirmDeleteId === prop.id ? (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await onDelete(prop.id);
-                      setConfirmDeleteId(null);
-                    }}
-                    className="px-3 py-2 rounded-full bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteId(null)}
-                    className="px-2.5 py-2 rounded-full bg-neutral-100 text-[#121212] text-[11px] font-bold cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              ) : (
+              <div className="px-5 pb-5 pt-2 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setConfirmDeleteId(prop.id)}
-                  className="p-2 rounded-full border border-neutral-200 hover:border-rose-500 hover:text-rose-600 text-[#717171] cursor-pointer transition-colors"
-                  title="Delete Property"
+                  onClick={() => openEditor(prop, false)}
+                  className="flex-1 py-2 rounded-full bg-neutral-100 hover:bg-[#CBCEED] text-[#121212] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit</span>
                 </button>
-              )}
+
+                {confirmDeleteId === prop.id ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await onDelete(prop.id);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="px-3 py-2 rounded-full bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2.5 py-2 rounded-full bg-neutral-100 text-[#121212] text-[11px] font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(prop.id)}
+                    className="p-2 rounded-full border border-neutral-200 hover:border-rose-500 hover:text-rose-600 text-[#717171] cursor-pointer transition-colors"
+                    title="Delete Property"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Property Edit / Create Modal */}
@@ -328,7 +413,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
             <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-neutral-100">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#717171]">
-                  {isCreating ? 'New Property Listing' : 'Edit Listed Property'}
+                  {isCreating ? 'New Real Estate Listing' : 'Edit Real Estate Listing'}
                 </span>
                 <h3 className="text-xl font-extrabold text-[#121212]">
                   {editingProperty.name}
@@ -344,30 +429,84 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
             </div>
 
             <form onSubmit={handleSave} className="p-6 sm:p-8 overflow-y-auto space-y-6">
-              {/* Basic Identity */}
+              {/* Basic Identity + Auto-Slug URL */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#121212] mb-1">Property Name *</label>
+                  <label className="block text-xs font-bold text-[#121212] mb-1">
+                    Property Title / Name *
+                  </label>
                   <input
                     type="text"
                     required
                     value={editingProperty.name}
-                    onChange={(e) => setEditingProperty({ ...editingProperty, name: e.target.value })}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    placeholder="e.g. Karakoram Vista Residential Plot"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-bold focus:outline-none focus:border-[#121212]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#121212] mb-1">URL Slug *</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-[#121212]">
+                      URL Slug (Auto-Generated) *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSlugLockedManual(false);
+                        setEditingProperty({
+                          ...editingProperty,
+                          slug: slugifyName(editingProperty.name) || `property-${Date.now()}`,
+                        });
+                      }}
+                      className="text-[10px] font-bold text-[#121212] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <RefreshCw className="w-2.5 h-2.5" />
+                      <span>Generate from Name</span>
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required
                     value={editingProperty.slug}
-                    onChange={(e) => setEditingProperty({ ...editingProperty, slug: e.target.value })}
+                    onChange={(e) => {
+                      setSlugLockedManual(true);
+                      setEditingProperty({ ...editingProperty, slug: e.target.value });
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-mono focus:outline-none focus:border-[#121212]"
                   />
                 </div>
+
+                {/* Live Public Property URL Bar */}
+                <div className="sm:col-span-2 p-3.5 rounded-2xl bg-[#CBCEED]/35 border border-[#CBCEED] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="text-xs min-w-0">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#121212]/70 block">
+                      Live Shareable Property Link
+                    </span>
+                    <span className="font-mono font-bold text-[#121212] break-all">
+                      https://srspakistan.com/property/{previewSlug}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPropertyUrl(previewSlug, 'editor-preview')}
+                    className="px-3.5 py-2 rounded-full bg-[#121212] text-white text-[11px] font-bold flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+                  >
+                    {copiedId === 'editor-preview' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#CBCEED]" />
+                        <span>Link Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy URL</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-[#121212] mb-1">Full Address *</label>
+                  <label className="block text-xs font-bold text-[#121212] mb-1">Full Address / Sector *</label>
                   <input
                     type="text"
                     required
@@ -384,20 +523,28 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Display Price Label
+                    Total Purchase Price Label
                   </label>
                   <input
                     type="text"
                     required
                     value={editingProperty.price}
-                    onChange={(e) => setEditingProperty({ ...editingProperty, price: e.target.value })}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const parsed = Number(raw.replace(/[^0-9.]/g, ''));
+                      setEditingProperty({
+                        ...editingProperty,
+                        price: raw,
+                        ...(parsed > 0 ? { numericPrice: parsed } : {}),
+                      });
+                    }}
                     placeholder="$25,536"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs font-bold focus:outline-none focus:border-[#121212]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Numeric Price (Filter)
+                    Numeric Total Price ($)
                   </label>
                   <input
                     type="number"
@@ -411,7 +558,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Nightly Rate ($)
+                    Booking Token Deposit ($)
                   </label>
                   <input
                     type="number"
@@ -428,7 +575,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Completion Date
+                    Possession / Completion Date
                   </label>
                   <input
                     type="text"
@@ -443,21 +590,25 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#121212] mb-1">Type</label>
+                  <label className="block text-xs font-bold text-[#121212] mb-1">Property Type</label>
                   <select
                     value={editingProperty.type}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const nextType = e.target.value as Property['type'];
                       setEditingProperty({
                         ...editingProperty,
-                        type: e.target.value as Property['type'],
-                      })
-                    }
+                        type: nextType,
+                        ...(nextType === 'Plot / Land' ? { bedrooms: 0, bathrooms: 0 } : {}),
+                      });
+                    }}
                     className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 text-xs bg-white focus:outline-none focus:border-[#121212]"
                   >
                     <option value="Apartment">Apartment</option>
                     <option value="Villa">Villa</option>
                     <option value="Penthouse">Penthouse</option>
                     <option value="Mountain Residence">Mountain Residence</option>
+                    <option value="Plot / Land">Plot / Land</option>
+                    <option value="Commercial">Commercial</option>
                   </select>
                 </div>
                 <div>
@@ -470,10 +621,12 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#121212] mb-1">Bedrooms</label>
+                  <label className="block text-xs font-bold text-[#121212] mb-1">
+                    Bedrooms (0 for Plot)
+                  </label>
                   <input
                     type="number"
-                    min={1}
+                    min={0}
                     value={editingProperty.bedrooms}
                     onChange={(e) =>
                       setEditingProperty({ ...editingProperty, bedrooms: Number(e.target.value) })
@@ -482,10 +635,12 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#121212] mb-1">Bathrooms</label>
+                  <label className="block text-xs font-bold text-[#121212] mb-1">
+                    Bathrooms (0 for Plot)
+                  </label>
                   <input
                     type="number"
-                    min={1}
+                    min={0}
                     value={editingProperty.bathrooms}
                     onChange={(e) =>
                       setEditingProperty({ ...editingProperty, bathrooms: Number(e.target.value) })
@@ -522,7 +677,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                     }
                     className="w-4 h-4 accent-[#121212]"
                   />
-                  <span>Ready / Available Residential</span>
+                  <span>Ready / Available for Purchase</span>
                 </label>
                 <label className="flex items-center gap-2 text-xs font-bold text-[#121212] cursor-pointer">
                   <input
@@ -533,7 +688,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                     }
                     className="w-4 h-4 accent-[#121212]"
                   />
-                  <span>Featured on Homepage Slider</span>
+                  <span>Featured on Homepage Showcase</span>
                 </label>
               </div>
 
@@ -541,7 +696,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Short Description (Card Summary)
+                    Short Summary (Listing Card)
                   </label>
                   <input
                     type="text"
@@ -554,7 +709,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Full Architectural Description
+                    Full Property &amp; Investment Description
                   </label>
                   <textarea
                     rows={3}
@@ -567,7 +722,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#121212] mb-1">
-                    Amenities (Comma-separated)
+                    Features &amp; Infrastructure (Comma-separated)
                   </label>
                   <input
                     type="text"
@@ -632,18 +787,18 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                 </div>
               </div>
 
-              {/* Units Management */}
+              {/* Units / Plots Management */}
               <div className="space-y-3 pt-2 border-t border-neutral-100">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[#121212]">
-                    Available Suites / Units ({editingProperty.units.length})
+                    Available Units / Plots ({editingProperty.units.length})
                   </span>
                   <button
                     type="button"
                     onClick={handleAddUnit}
                     className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-[#CBCEED] text-[#121212] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus className="w-3 h-3" /> Add Unit
+                    <Plus className="w-3 h-3" /> Add Unit / Plot
                   </button>
                 </div>
 
@@ -655,7 +810,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                     >
                       <div>
                         <label className="block text-[10px] font-bold text-[#717171] mb-1">
-                          Unit Code
+                          Unit / Plot No.
                         </label>
                         <input
                           type="text"
@@ -666,7 +821,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                       </div>
                       <div className="col-span-2">
                         <label className="block text-[10px] font-bold text-[#717171] mb-1">
-                          Suite Label
+                          Category / Dimensions
                         </label>
                         <input
                           type="text"
@@ -677,7 +832,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-[#717171] mb-1">
-                          $/Night
+                          Total Price ($)
                         </label>
                         <input
                           type="number"
@@ -690,7 +845,7 @@ export const PropertiesTab: React.FC<PropertiesTabProps> = ({
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-[#717171] mb-1">
-                          Sq Ft
+                          Area (Sq Ft)
                         </label>
                         <input
                           type="number"
