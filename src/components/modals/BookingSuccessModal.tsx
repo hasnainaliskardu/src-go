@@ -1,6 +1,8 @@
 import React from 'react';
-import { CheckCircle2, Download, Home, Calendar, MapPin, ShieldCheck, Key } from 'lucide-react';
+import { CheckCircle2, Download, Calendar, MapPin, ShieldCheck, Key, MessageCircle } from 'lucide-react';
 import { ConfirmedReservation } from '../../types';
+import { useSiteData } from '../../context/SiteDataContext';
+import { buildLeadWhatsAppUrl } from '../../utils/notifications';
 
 interface BookingSuccessModalProps {
   reservation: ConfirmedReservation | null;
@@ -17,6 +19,7 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
   onNavigateHome,
   onViewReservations,
 }) => {
+  const { siteData } = useSiteData();
   if (!isOpen || !reservation) return null;
 
   const handlePrintReceipt = () => {
@@ -92,7 +95,26 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <a
+            href={buildLeadWhatsAppUrl(siteData.companyInfo.whatsapp, {
+              id: reservation.bookingId,
+              fullName: reservation.guestName,
+              email: reservation.guestEmail,
+              phone: reservation.guestPhone,
+              department: 'Real Estate Residencies',
+              subject: `${reservation.propertyName} (${reservation.unitName})`,
+              preferredDate: reservation.checkIn,
+              preferredTime: `Check-out ${reservation.checkOut} · $${reservation.total.toFixed(2)}`,
+              source: 'Property Reservation',
+            })}
+            target="_blank"
+            rel="noreferrer"
+            className="flex-1 py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>WhatsApp Pass</span>
+          </a>
           <button
             onClick={handlePrintReceipt}
             className="flex-1 py-3 px-4 rounded-full border border-neutral-300 hover:border-black text-xs font-bold text-[#121212] flex items-center justify-center gap-2 transition-colors cursor-pointer"
@@ -108,7 +130,7 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
             className="flex-1 py-3 px-4 rounded-full bg-[#121212] hover:bg-black/85 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>View My Bookings</span>
+            <span>My Bookings</span>
           </button>
         </div>
 

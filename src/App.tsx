@@ -18,6 +18,7 @@ import { BookCallModal } from './components/modals/BookCallModal';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { MOCK_PROPERTIES } from './data/mockData';
 import { BookingDetails, ConfirmedReservation, UserProfile } from './types';
+import { trackPublicPageView } from './utils/analytics';
 
 function normalizeRoutePath(raw: string): string {
   const withoutQuery = raw.split('?')[0].trim();
@@ -36,7 +37,7 @@ function resolvePathFromLocation(): string {
 }
 
 function AppContent() {
-  const { siteData } = useSiteData();
+  const { siteData, addBooking } = useSiteData();
   const properties = siteData.properties;
   const projects = siteData.projects;
 
@@ -175,6 +176,10 @@ function AppContent() {
       const cleanPath = currentPath === '/' ? '/' : currentPath;
       canonicalLink.setAttribute('href', `https://${cleanDomain}${cleanPath}`);
     }
+
+    if (!isAdminRoute) {
+      trackPublicPageView(currentPath, document.title, seo?.gaMeasurementId);
+    }
   }, [currentPath, siteData.seo, siteData.companyInfo.fullName]);
 
   const navigateTo = (path: string) => {
@@ -210,6 +215,20 @@ function AppContent() {
       };
       setUser(updatedUser);
     }
+    void addBooking({
+      id: confirmed.bookingId,
+      fullName: confirmed.guestName,
+      email: confirmed.guestEmail,
+      phone: confirmed.guestPhone,
+      department: 'Real Estate Residencies',
+      subject: `Property Reservation — ${confirmed.propertyName} (${confirmed.unitName})`,
+      preferredDate: confirmed.checkIn,
+      preferredTime: `${confirmed.nights} Nights · Total $${confirmed.total.toFixed(2)}`,
+      message: `Check-in ${confirmed.checkIn} to ${confirmed.checkOut} · Guests: ${confirmed.guests} · Method: ${confirmed.paymentMethod || 'Card'}`,
+      status: 'Confirmed',
+      source: 'Book a Meeting',
+      channel: 'in_person',
+    });
     setIsSuccessModalOpen(true);
   };
 

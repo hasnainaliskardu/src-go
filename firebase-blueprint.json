@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "SiteConfigDoc": {
+      "title": "SiteConfigDoc",
+      "description": "Configuration document storing structured CMS settings for company info, hero, page sections, or SEO.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Configuration document key (company, hero, sections, seo).",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "payload": {
+          "type": "object",
+          "description": "Structured configuration map matching the CMS section schema."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID or email of the admin who updated the config.",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["key", "payload", "updatedAt"]
+    },
+    "DivisionDoc": {
+      "title": "DivisionDoc",
+      "description": "Business division card displayed on Home and About pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "image": { "type": "string", "maxLength": 850000 },
+        "projectCount": { "type": "string", "maxLength": 80 },
+        "link": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "description", "image", "projectCount", "link", "updatedAt"]
+    },
+    "ProjectDoc": {
+      "title": "ProjectDoc",
+      "description": "Corporate project portfolio item across construction, industrial, agriculture, and technology divisions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "category": { "type": "string", "maxLength": 120 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 1000 },
+        "fullDescription": { "type": "string", "maxLength": 8000 },
+        "image": { "type": "string", "maxLength": 850000 },
+        "gallery": { "type": "array" },
+        "location": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "maxLength": 120 },
+        "highlights": { "type": "array" },
+        "specifications": { "type": "array" },
+        "relatedProjectSlugs": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "industry", "shortDescription", "fullDescription", "image", "location", "status", "updatedAt"]
+    },
+    "PropertyDoc": {
+      "title": "PropertyDoc",
+      "description": "Real estate residential listing managed through Admin CMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 120 },
+        "region": { "type": "string", "maxLength": 120 },
+        "price": { "type": "string", "maxLength": 80 },
+        "numericPrice": { "type": "number" },
+        "pricePerNight": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "completionDate": { "type": "string", "maxLength": 80 },
+        "drawTotal": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 8000 },
+        "shortDescription": { "type": "string", "maxLength": 1000 },
+        "type": { "type": "string", "maxLength": 80 },
+        "bedrooms": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "areaSqFt": { "type": "number" },
+        "areaSqm": { "type": "number" },
+        "isUpcoming": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "images": { "type": "array" },
+        "units": { "type": "array" },
+        "amenities": { "type": "array" },
+        "coordinates": { "type": "object" },
+        "cleaningFee": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "weeklyDiscountPercent": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "address", "city", "region", "price", "numericPrice", "pricePerNight", "description", "shortDescription", "type", "isUpcoming", "isAvailable", "images", "updatedAt"]
+    },
+    "BookingDoc": {
+      "title": "BookingDoc",
+      "description": "Customer consultation booking, property viewing, or corporate contact inquiry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "companyName": { "type": "string", "maxLength": 180 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "preferredDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "preferredTime": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Pending", "Completed", "Cancelled"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Book a Call", "Book a Meeting", "Contact Inquiry"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["video", "phone", "in_person"]
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "phone", "department", "subject", "preferredDate", "preferredTime", "createdAt", "status", "source", "channel", "updatedAt"]
+    },
+    "AdminEmailDoc": {
+      "title": "AdminEmailDoc",
+      "description": "Allowlisted verified admin email document authorizing CMS & lead management.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "addedBy": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfigDoc" },
+      "description": "Publicly readable corporate CMS configuration documents (company, hero, sections, seo), writable only by verified admins."
+    },
+    "/divisions/{divisionId}": {
+      "schema": { "$ref": "#/entities/DivisionDoc" },
+      "description": "Publicly readable business divisions managed by verified admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDoc" },
+      "description": "Publicly readable corporate project portfolio managed by verified admins."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyDoc" },
+      "description": "Publicly readable real estate listings managed by verified admins."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingDoc" },
+      "description": "PII-protected customer inquiries and call/meeting bookings; public visitors may create validated inquiries, while read/update/delete is strictly admin-only."
+    },
+    "/admin_emails/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminEmailDoc" },
+      "description": "Verified admin email allowlist managed exclusively by existing admins."
+    }
+  }
+}

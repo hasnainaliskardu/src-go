@@ -19,9 +19,11 @@ import {
   Headphones,
   User,
   Mail,
+  MessageCircle,
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
 import { useSiteData } from '../../context/SiteDataContext';
+import { buildLeadWhatsAppUrl } from '../../utils/notifications';
 
 interface BookCallModalProps {
   isOpen: boolean;
@@ -276,6 +278,25 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <a
+                href={buildLeadWhatsAppUrl(siteData.companyInfo.whatsapp, {
+                  id: bookingRef,
+                  fullName,
+                  email,
+                  phone,
+                  department: selectedDepartment,
+                  preferredDate: selectedDate,
+                  preferredTime: selectedTime,
+                  message: notes,
+                  source: 'Book a Call',
+                })}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Send via WhatsApp</span>
+              </a>
               <button
                 type="button"
                 onClick={handleDownloadICS}

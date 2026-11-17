@@ -249,6 +249,84 @@ async function startServer() {
     }
   });
 
+  // Server-side Lead Email / Webhook Notification (mirrors Vercel /api/notify-lead)
+  app.post('/api/notify-lead', async (req, res) => {
+    try {
+      const body = (req.body || {}) as Record<string, string | undefined>;
+      const fullName = (body.fullName || 'Client').slice(0, 160);
+      const email = (body.email || '').slice(0, 200);
+      const phone = (body.phone || '').slice(0, 60);
+      const companyName = (body.companyName || '').slice(0, 180);
+      const department = (body.department || 'General Corporate Affairs').slice(0, 160);
+      const subject = (body.subject || 'New Lead Inquiry').slice(0, 300);
+      const preferredDate = (body.preferredDate || '').slice(0, 40);
+      const preferredTime = (body.preferredTime || '').slice(0, 80);
+      const message = (body.message || '').slice(0, 4000);
+      const source = (body.source || 'Website').slice(0, 80);
+      const channel = (body.channel || 'in_person').slice(0, 40);
+      const id = (body.id || `SRS-${Date.now()}`).slice(0, 80);
+
+      const resendKey = process.env.RESEND_API_KEY;
+      const toEmail = process.env.LEAD_NOTIFY_EMAIL || body.targetEmail || 'info@srspakistan.com';
+      const fromEmail = process.env.RESEND_FROM_EMAIL || 'SRS Co. Private Limited <onboarding@resend.dev>';
+      const webhookUrl = process.env.LEAD_WEBHOOK_URL;
+
+      let emailSent = false;
+      let webhookSent = false;
+
+      if (resendKey) {
+        const resendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [toEmail],
+            reply_to: email && email.includes('@') ? email : undefined,
+            subject: `[SRS Lead · ${id}] ${fullName} — ${department}`,
+            text: `${source}: ${subject}\nRef: ${id}\nName: ${fullName}\nEmail: ${email}\nPhone: ${phone}\nCompany: ${companyName}\nDivision: ${department}\nSchedule: ${preferredDate} (${preferredTime}, ${channel})\n\n${message}`,
+          }),
+        });
+        emailSent = resendRes.ok;
+      }
+
+      if (webhookUrl) {
+        const hookRes = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id,
+            fullName,
+            email,
+            phone,
+            companyName,
+            department,
+            subject,
+            preferredDate,
+            preferredTime,
+            message,
+            source,
+            channel,
+            domain: 'srspakistan.com',
+            receivedAt: new Date().toISOString(),
+          }),
+        });
+        webhookSent = hookRes.ok;
+      }
+
+      res.json({ ok: true, emailSent, webhookSent });
+    } catch (err) {
+      res.json({
+        ok: false,
+        emailSent: false,
+        webhookSent: false,
+        error: err instanceof Error ? err.message : 'Notification dispatch failed',
+      });
+    }
+  });
+
   // Booking Status Update (Admin)
   app.patch('/api/bookings/:id', requireAdmin, (req, res) => {
     const { id } = req.params;

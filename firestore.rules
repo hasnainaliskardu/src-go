@@ -1,0 +1,257 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(emailId) {
+      return emailId is string && emailId.size() >= 3 && emailId.size() <= 200 && emailId.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hasnainaliskardu@gmail.com' ||
+        request.auth.token.email == 'admin@srspakistan.com' ||
+        exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['key', 'payload', 'updatedAt'])
+        && data.keys().hasOnly(['key', 'payload', 'updatedBy', 'updatedAt'])
+        && data.key is string && data.key in ['company', 'hero', 'sections', 'seo']
+        && data.payload is map
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 200))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDivision(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'description', 'image', 'projectCount', 'link', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'category', 'description', 'image', 'projectCount', 'link', 'sortOrder', 'updatedAt'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.category is string && data.category.size() <= 120
+        && data.description is string && data.description.size() <= 2000
+        && data.image is string && data.image.size() <= 850000
+        && data.projectCount is string && data.projectCount.size() <= 80
+        && data.link is string && data.link.size() <= 300
+        && (!('sortOrder' in data) || data.sortOrder is number)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'slug', 'name', 'category', 'industry', 'shortDescription', 'fullDescription', 'image', 'location', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'slug', 'name', 'category', 'industry', 'shortDescription', 'fullDescription', 'image', 'gallery', 'location', 'status', 'highlights', 'specifications', 'relatedProjectSlugs', 'sortOrder', 'updatedAt'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 220
+        && data.category is string && data.category.size() <= 120
+        && data.industry is string && data.industry.size() <= 80
+        && data.shortDescription is string && data.shortDescription.size() <= 1000
+        && data.fullDescription is string && data.fullDescription.size() <= 8000
+        && data.image is string && data.image.size() <= 850000
+        && data.location is string && data.location.size() <= 240
+        && data.status is string && data.status.size() <= 120
+        && (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 20))
+        && (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 30))
+        && (!('specifications' in data) || (data.specifications is list && data.specifications.size() <= 40))
+        && (!('relatedProjectSlugs' in data) || (data.relatedProjectSlugs is list && data.relatedProjectSlugs.size() <= 20))
+        && (!('sortOrder' in data) || data.sortOrder is number)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProperty(data) {
+      return data.keys().hasAll(['id', 'slug', 'name', 'address', 'city', 'region', 'price', 'numericPrice', 'pricePerNight', 'description', 'shortDescription', 'type', 'isUpcoming', 'isAvailable', 'images', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'slug', 'name', 'address', 'city', 'region', 'price', 'numericPrice', 'pricePerNight', 'rating', 'reviewsCount', 'completionDate', 'drawTotal', 'description', 'shortDescription', 'type', 'bedrooms', 'bathrooms', 'areaSqFt', 'areaSqm', 'isUpcoming', 'isAvailable', 'featured', 'images', 'units', 'amenities', 'coordinates', 'cleaningFee', 'taxRate', 'weeklyDiscountPercent', 'sortOrder', 'updatedAt'])
+        && isValidId(data.id)
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 180
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 220
+        && data.address is string && data.address.size() <= 300
+        && data.city is string && data.city.size() <= 120
+        && data.region is string && data.region.size() <= 120
+        && data.price is string && data.price.size() <= 80
+        && data.numericPrice is number
+        && data.pricePerNight is number
+        && data.description is string && data.description.size() <= 8000
+        && data.shortDescription is string && data.shortDescription.size() <= 1000
+        && data.type is string && data.type.size() <= 80
+        && data.isUpcoming is bool
+        && data.isAvailable is bool
+        && data.images is list && data.images.size() <= 20
+        && (!('rating' in data) || data.rating is number)
+        && (!('reviewsCount' in data) || data.reviewsCount is number)
+        && (!('completionDate' in data) || (data.completionDate is string && data.completionDate.size() <= 80))
+        && (!('drawTotal' in data) || (data.drawTotal is string && data.drawTotal.size() <= 80))
+        && (!('bedrooms' in data) || data.bedrooms is number)
+        && (!('bathrooms' in data) || data.bathrooms is number)
+        && (!('areaSqFt' in data) || data.areaSqFt is number)
+        && (!('areaSqm' in data) || data.areaSqm is number)
+        && (!('featured' in data) || data.featured is bool)
+        && (!('units' in data) || (data.units is list && data.units.size() <= 30))
+        && (!('amenities' in data) || (data.amenities is list && data.amenities.size() <= 50))
+        && (!('coordinates' in data) || data.coordinates is map)
+        && (!('cleaningFee' in data) || data.cleaningFee is number)
+        && (!('taxRate' in data) || data.taxRate is number)
+        && (!('weeklyDiscountPercent' in data) || data.weeklyDiscountPercent is number)
+        && (!('sortOrder' in data) || data.sortOrder is number)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['id', 'fullName', 'email', 'phone', 'department', 'subject', 'preferredDate', 'preferredTime', 'createdAt', 'status', 'source', 'channel', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'fullName', 'email', 'phone', 'companyName', 'department', 'subject', 'preferredDate', 'preferredTime', 'message', 'createdAt', 'status', 'source', 'channel', 'updatedAt'])
+        && isValidId(data.id)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.email is string && data.email.size() <= 200
+        && data.phone is string && data.phone.size() <= 60
+        && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 180))
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 160
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 300
+        && data.preferredDate is string && data.preferredDate.size() >= 1 && data.preferredDate.size() <= 40
+        && data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 80
+        && (!('message' in data) || (data.message is string && data.message.size() <= 4000))
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 40
+        && data.status is string && data.status in ['Confirmed', 'Pending', 'Completed', 'Cancelled']
+        && data.source is string && data.source in ['Book a Call', 'Book a Meeting', 'Contact Inquiry']
+        && data.channel is string && data.channel in ['video', 'phone', 'in_person']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminEmail(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 200))
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public CMS Config (Public Read, Admin Write)
+    match /site_config/{configId} {
+      allow get: if configId in ['company', 'hero', 'sections', 'seo'];
+      allow list: if true;
+      allow create: if isAdmin()
+        && configId in ['company', 'hero', 'sections', 'seo']
+        && isValidSiteConfig(incoming())
+        && incoming().key == configId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && configId in ['company', 'hero', 'sections', 'seo']
+        && isValidSiteConfig(incoming())
+        && incoming().key == existing().key
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Business Divisions (Public Read, Admin Write)
+    match /divisions/{divisionId} {
+      allow get: if isValidId(divisionId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(divisionId)
+        && isValidDivision(incoming())
+        && incoming().id == divisionId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(divisionId)
+        && isValidDivision(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'image', 'projectCount', 'link', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(divisionId);
+    }
+
+    // 3. Corporate Projects (Public Read, Admin Write)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == projectId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'category', 'industry', 'shortDescription', 'fullDescription', 'image', 'gallery', 'location', 'status', 'highlights', 'specifications', 'relatedProjectSlugs', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // 4. Properties (Public Read, Admin Write)
+    match /properties/{propertyId} {
+      allow get: if isValidId(propertyId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(propertyId)
+        && isValidProperty(incoming())
+        && incoming().id == propertyId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(propertyId)
+        && isValidProperty(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'name', 'address', 'city', 'region', 'price', 'numericPrice', 'pricePerNight', 'rating', 'reviewsCount', 'completionDate', 'drawTotal', 'description', 'shortDescription', 'type', 'bedrooms', 'bathrooms', 'areaSqFt', 'areaSqm', 'isUpcoming', 'isAvailable', 'featured', 'images', 'units', 'amenities', 'coordinates', 'cleaningFee', 'taxRate', 'weeklyDiscountPercent', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(propertyId);
+    }
+
+    // 5. Customer Bookings & Leads (PII-Isolated: Public Validated Create, Strictly Admin Read/Manage)
+    match /bookings/{bookingId} {
+      allow get: if isAdmin() && isValidId(bookingId);
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().id == bookingId
+        && incoming().status in ['Pending', 'Confirmed']
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // 6. Admin Email Allowlist (Strictly Admin-Managed)
+    match /admin_emails/{emailId} {
+      allow get: if isVerifiedUser() && isValidEmailId(emailId) && (isAdmin() || request.auth.token.email == emailId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidEmailId(emailId)
+        && isValidAdminEmail(incoming())
+        && incoming().email == emailId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidEmailId(emailId);
+    }
+  }
+}

@@ -41,11 +41,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     siteData,
     bookings,
     backendMode,
+    isFirebaseAdmin,
     isAuthenticated,
     adminEmail,
+    authorizedAdmins,
     loginAdmin,
+    loginWithGoogle,
     logoutAdmin,
     changeAdminPassword,
+    inviteAdminEmail,
+    revokeAdminEmail,
     updateCompanyInfo,
     updateHeroConfig,
     updateSections,
@@ -81,6 +86,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     setIsLoggingIn(false);
     if (!res.ok) {
       setLoginError(res.error || 'Authentication failed.');
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setLoginError(null);
+    setIsLoggingIn(true);
+    const res = await loginWithGoogle();
+    setIsLoggingIn(false);
+    if (!res.ok) {
+      setLoginError(res.error || 'Google Sign-In failed.');
     }
   };
 
@@ -155,6 +170,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               </div>
             )}
 
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={isLoggingIn}
+              className="w-full py-3 px-4 rounded-full border-2 border-[#121212] bg-white hover:bg-[#CBCEED]/30 text-[#121212] text-xs font-extrabold flex items-center justify-center gap-2.5 cursor-pointer transition-colors disabled:opacity-60"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+              </svg>
+              <span>Continue with Google (Cloud Sync)</span>
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-neutral-200" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#717171]">
+                Or Corporate Password
+              </span>
+              <div className="h-px flex-1 bg-neutral-200" />
+            </div>
+
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#121212] mb-1.5">
@@ -200,7 +238,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             </form>
 
             <p className="text-[11px] text-[#717171] text-center pt-1">
-              Authorized SRS Co. Private Limited marketing &amp; executive access only.
+              Use Google Sign-In for instant Firestore Cloud writes across Vercel &amp; live devices.
             </p>
           </div>
         </div>
@@ -324,7 +362,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           <div className="w-72 bg-white h-full p-5 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <span className="text-lg font-extrabold text-[#121212]">SRS Admin</span>
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={siteData.companyInfo.fullName}
+                    className="h-8 w-auto max-w-[140px] object-contain"
+                  />
+                ) : (
+                  <span className="text-lg font-extrabold text-[#121212]">SRS Admin</span>
+                )}
                 <button
                   onClick={() => setMobileNavOpen(false)}
                   className="p-2 rounded-full hover:bg-neutral-100 cursor-pointer"
@@ -387,8 +433,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-block text-[11px] font-bold text-[#717171] bg-neutral-100 px-3 py-1 rounded-full">
-              {backendMode === 'server' ? 'Server Database Synced' : 'Browser Storage Mode'}
+            <span
+              className={`hidden sm:inline-block text-[11px] font-bold px-3 py-1 rounded-full ${
+                isFirebaseAdmin
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  : 'bg-neutral-100 text-[#717171]'
+              }`}
+            >
+              {isFirebaseAdmin
+                ? 'Firebase Cloud Live'
+                : backendMode === 'server'
+                ? 'Server Database Synced'
+                : backendMode === 'firebase'
+                ? 'Cloud Read (Sign In w/ Google to Sync)'
+                : 'Browser Storage Mode'}
             </span>
             <button
               onClick={() => onNavigate('/')}
@@ -575,8 +633,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             <SettingsTab
               adminEmail={adminEmail}
               siteData={siteData}
+              isFirebaseAdmin={isFirebaseAdmin}
+              authorizedAdmins={authorizedAdmins}
               onChangePassword={changeAdminPassword}
               onSaveSeo={updateSeo}
+              onInviteAdmin={inviteAdminEmail}
+              onRevokeAdmin={revokeAdminEmail}
               onImportBackup={importSiteBackup}
             />
           )}

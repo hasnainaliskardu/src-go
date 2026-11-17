@@ -193,6 +193,7 @@ export interface SiteSeoConfig {
   siteTitle: string;
   metaDescription: string;
   ogImage: string;
+  gaMeasurementId?: string;
 }
 
 export interface HomeSectionsContent {

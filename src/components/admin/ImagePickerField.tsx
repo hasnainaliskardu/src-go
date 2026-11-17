@@ -35,8 +35,8 @@ async function compressImageFileToDataUrl(
       const img = new window.Image();
       img.onerror = () => reject(new Error('Invalid image format'));
       img.onload = () => {
-        const maxWidth = isTransparentType ? 900 : 1400;
-        const maxHeight = isTransparentType ? 600 : 1000;
+        const maxWidth = isTransparentType ? 700 : 1100;
+        const maxHeight = isTransparentType ? 480 : 800;
         let { width, height } = img;
 
         if (width > maxWidth || height > maxHeight) {
@@ -58,7 +58,7 @@ async function compressImageFileToDataUrl(
         resolve(
           isTransparentType
             ? canvas.toDataURL('image/png')
-            : canvas.toDataURL('image/jpeg', 0.84)
+            : canvas.toDataURL('image/jpeg', 0.78)
         );
       };
       img.src = rawResult;

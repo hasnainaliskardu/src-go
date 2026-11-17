@@ -12,9 +12,11 @@ import {
   Download,
   ShieldCheck,
   ChevronLeft,
+  MessageCircle,
 } from 'lucide-react';
 import { MeetingBooking } from '../types';
 import { useSiteData } from '../context/SiteDataContext';
+import { buildLeadWhatsAppUrl } from '../utils/notifications';
 
 interface BookMeetingPageProps {
   onNavigate: (path: string) => void;
@@ -185,6 +187,26 @@ export const BookMeetingPage: React.FC<BookMeetingPageProps> = ({
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <a
+                href={buildLeadWhatsAppUrl(siteData.companyInfo.whatsapp, {
+                  id: confirmedBooking.id,
+                  fullName: confirmedBooking.fullName,
+                  email: confirmedBooking.email,
+                  phone: confirmedBooking.phone,
+                  department: confirmedBooking.department,
+                  subject: confirmedBooking.subject,
+                  preferredDate: confirmedBooking.preferredDate,
+                  preferredTime: confirmedBooking.preferredTime,
+                  message: confirmedBooking.message,
+                  source: 'Book a Meeting',
+                })}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 py-3.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white flex items-center justify-center gap-2 transition-all"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Send via WhatsApp</span>
+              </a>
               <button
                 onClick={() => window.print()}
                 className="flex-1 py-3.5 rounded-full border border-neutral-300 hover:border-[#121212] text-xs font-bold text-[#121212] flex items-center justify-center gap-2 cursor-pointer"

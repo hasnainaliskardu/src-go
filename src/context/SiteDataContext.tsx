@@ -1,5 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
+import {
   SiteContentData,
   CompanyInfo,
   SiteHeroConfig,
@@ -11,6 +17,27 @@ import {
   MeetingBooking,
 } from '../types';
 import { DEFAULT_SITE_CONTENT, DEFAULT_SAMPLE_BOOKINGS, DEFAULT_SEO_CONFIG } from '../data/mockData';
+import { auth, googleAuthProvider, testFirestoreConnection } from '../lib/firebase';
+import {
+  isEmailAuthorizedAdmin,
+  loadPublicCmsFromFirestore,
+  seedAllCmsToFirestore,
+  saveSiteConfigDoc,
+  saveDivisionsToFirestore,
+  upsertProjectInFirestore,
+  deleteProjectInFirestore,
+  upsertPropertyInFirestore,
+  deletePropertyInFirestore,
+  createBookingInFirestore,
+  listBookingsFromFirestore,
+  updateBookingStatusInFirestore,
+  deleteBookingInFirestore,
+  listAuthorizedAdminEmails,
+  addAuthorizedAdminEmail,
+  removeAuthorizedAdminEmail,
+} from '../lib/firestoreCms';
+import { dispatchServerLeadNotification } from '../utils/notifications';
+import { trackLeadConversion } from '../utils/analytics';
 
 const CMS_STORAGE_KEY = 'srs_cms_data_v1';
 const BOOKINGS_STORAGE_KEY = 'srs_bookings_v1';
@@ -28,21 +55,32 @@ const DEFAULT_LOCAL_CREDS: LocalAdminCreds = {
   password: 'SRS@2026',
 };
 
+export interface BookingCreateResult extends MeetingBooking {
+  emailDispatched?: boolean;
+  webhookDispatched?: boolean;
+}
+
 interface SiteDataContextValue {
   siteData: SiteContentData;
   bookings: MeetingBooking[];
   isLoading: boolean;
   isSaving: boolean;
-  backendMode: 'server' | 'local';
+  backendMode: 'firebase' | 'server' | 'local';
+  cloudConnected: boolean;
+  isFirebaseAdmin: boolean;
   isAuthenticated: boolean;
   adminEmail: string | null;
+  authorizedAdmins: string[];
   loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  logoutAdmin: () => void;
+  loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  logoutAdmin: () => Promise<void>;
   changeAdminPassword: (
     currentPassword: string,
     newPassword: string,
     newEmail?: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  inviteAdminEmail: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  revokeAdminEmail: (email: string) => Promise<void>;
   updateCompanyInfo: (companyInfo: CompanyInfo) => Promise<void>;
   updateHeroConfig: (hero: SiteHeroConfig) => Promise<void>;
   updateSections: (sections: HomeSectionsContent) => Promise<void>;
@@ -54,7 +92,10 @@ interface SiteDataContextValue {
   addProject: (project: CorporateProject) => Promise<void>;
   updateProject: (project: CorporateProject) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
-  addBooking: (booking: Omit<MeetingBooking, 'id' | 'createdAt' | 'status'> & Partial<Pick<MeetingBooking, 'id' | 'createdAt' | 'status'>>) => Promise<MeetingBooking>;
+  addBooking: (
+    booking: Omit<MeetingBooking, 'id' | 'createdAt' | 'status'> &
+      Partial<Pick<MeetingBooking, 'id' | 'createdAt' | 'status'>>
+  ) => Promise<BookingCreateResult>;
   updateBookingStatus: (id: string, status: MeetingBooking['status']) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
   refreshBookings: () => Promise<void>;
@@ -63,12 +104,15 @@ interface SiteDataContextValue {
 
 const SiteDataContext = createContext<SiteDataContextValue | null>(null);
 
-async function safeFetchJson(url: string, options?: RequestInit): Promise<{ ok: boolean; status: number; data: any } | null> {
+async function safeFetchJson(
+  url: string,
+  options?: RequestInit
+): Promise<{ ok: boolean; status: number; data: any } | null> {
   try {
     const res = await fetch(url, options);
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      return null; // Static hosting returned HTML fallback
+      return null;
     }
     const data = await res.json();
     return { ok: res.ok, status: res.status, data };
@@ -110,35 +154,66 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [backendMode, setBackendMode] = useState<'server' | 'local'>('local');
+  const [cloudConnected, setCloudConnected] = useState(false);
+  const [firestoreSeeded, setFirestoreSeeded] = useState(false);
+  const [hasServerBackend, setHasServerBackend] = useState(false);
+  const [isFirebaseAdmin, setIsFirebaseAdmin] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(() => localStorage.getItem(ADMIN_TOKEN_KEY));
   const [adminEmail, setAdminEmail] = useState<string | null>(() => localStorage.getItem(ADMIN_EMAIL_KEY));
+  const [authorizedAdmins, setAuthorizedAdmins] = useState<string[]>([
+    'hasnainaliskardu@gmail.com',
+    'admin@srspakistan.com',
+  ]);
 
-  const isAuthenticated = Boolean(adminToken);
+  const backendMode: 'firebase' | 'server' | 'local' = cloudConnected
+    ? 'firebase'
+    : hasServerBackend
+    ? 'server'
+    : 'local';
 
-  // Sync CMS & verify session on initial mount
+  const isAuthenticated = Boolean(isFirebaseAdmin || adminToken);
+
+  // 1. Bootstrap Firestore public CMS + Express server fallback
   useEffect(() => {
     let active = true;
 
     const bootstrap = async () => {
-      const cmsRes = await safeFetchJson('/api/cms');
-      if (!active) return;
+      const [connected, firestoreCms, serverCmsRes] = await Promise.all([
+        testFirestoreConnection(),
+        loadPublicCmsFromFirestore(),
+        safeFetchJson('/api/cms'),
+      ]);
 
-      if (cmsRes && cmsRes.ok && cmsRes.data) {
-        setBackendMode('server');
-        const merged: SiteContentData = {
-          ...DEFAULT_SITE_CONTENT,
-          ...cmsRes.data,
-          companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(cmsRes.data.companyInfo || {}) },
-          hero: { ...DEFAULT_SITE_CONTENT.hero, ...(cmsRes.data.hero || {}) },
-          sections: { ...DEFAULT_SITE_CONTENT.sections, ...(cmsRes.data.sections || {}) },
-          seo: { ...DEFAULT_SEO_CONFIG, ...(cmsRes.data.seo || {}) },
-        };
-        setSiteData(merged);
+      if (!active) return;
+      setCloudConnected(connected);
+
+      if (firestoreCms.data) {
+        setFirestoreSeeded(firestoreCms.seeded);
+        setSiteData(firestoreCms.data);
         try {
-          localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(merged));
+          localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(firestoreCms.data));
         } catch {
-          // Ignore storage quota warnings
+          // Ignore quota warnings
+        }
+      }
+
+      if (serverCmsRes && serverCmsRes.ok && serverCmsRes.data) {
+        setHasServerBackend(true);
+        if (!firestoreCms.data) {
+          const merged: SiteContentData = {
+            ...DEFAULT_SITE_CONTENT,
+            ...serverCmsRes.data,
+            companyInfo: { ...DEFAULT_SITE_CONTENT.companyInfo, ...(serverCmsRes.data.companyInfo || {}) },
+            hero: { ...DEFAULT_SITE_CONTENT.hero, ...(serverCmsRes.data.hero || {}) },
+            sections: { ...DEFAULT_SITE_CONTENT.sections, ...(serverCmsRes.data.sections || {}) },
+            seo: { ...DEFAULT_SEO_CONFIG, ...(serverCmsRes.data.seo || {}) },
+          };
+          setSiteData(merged);
+          try {
+            localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // Ignore quota warnings
+          }
         }
 
         const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
@@ -149,9 +224,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (!active) return;
           if (!verifyRes || !verifyRes.data?.valid) {
             localStorage.removeItem(ADMIN_TOKEN_KEY);
-            localStorage.removeItem(ADMIN_EMAIL_KEY);
-            setAdminToken(null);
-            setAdminEmail(null);
+            if (!auth.currentUser) {
+              localStorage.removeItem(ADMIN_EMAIL_KEY);
+              setAdminToken(null);
+              setAdminEmail(null);
+            }
           } else {
             const bookingsRes = await safeFetchJson('/api/bookings', {
               headers: { 'x-admin-token': storedToken },
@@ -162,8 +239,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
           }
         }
-      } else {
-        setBackendMode('local');
       }
 
       if (active) setIsLoading(false);
@@ -175,17 +250,64 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  const persistCmsData = useCallback(
+  // 2. Listen to Firebase Auth state for live cloud admin sessions
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        setIsFirebaseAdmin(false);
+        return;
+      }
+
+      const authorized = await isEmailAuthorizedAdmin(user.email, user.emailVerified);
+      if (!authorized) {
+        setIsFirebaseAdmin(false);
+        return;
+      }
+
+      const cleanEmail = (user.email || '').toLowerCase();
+      setIsFirebaseAdmin(true);
+      setAdminEmail(cleanEmail);
+      localStorage.setItem(ADMIN_EMAIL_KEY, cleanEmail);
+
+      // Seed Firestore on first authenticated admin session if empty
+      if (!firestoreSeeded) {
+        try {
+          await seedAllCmsToFirestore(siteData, cleanEmail);
+          setFirestoreSeeded(true);
+          setCloudConnected(true);
+        } catch {
+          // Non-blocking seed fallback
+        }
+      }
+
+      // Fetch private bookings & admin allowlist from Firestore
+      try {
+        const [cloudBookings, adminList] = await Promise.all([
+          listBookingsFromFirestore(),
+          listAuthorizedAdminEmails(),
+        ]);
+        if (cloudBookings.length > 0) {
+          setBookings(cloudBookings);
+          localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(cloudBookings));
+        }
+        setAuthorizedAdmins(adminList);
+      } catch {
+        // Ignore if transient read issue
+      }
+    });
+
+    return () => unsub();
+  }, [firestoreSeeded, siteData]);
+
+  const syncServerAndLocalCms = useCallback(
     async (nextData: SiteContentData) => {
       setSiteData(nextData);
-      setIsSaving(true);
       try {
         localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(nextData));
       } catch {
-        // Ignore storage quota warnings
+        // Ignore quota warnings
       }
-
-      if (backendMode === 'server' && adminToken) {
+      if (hasServerBackend && adminToken) {
         await safeFetchJson('/api/cms', {
           method: 'PUT',
           headers: {
@@ -195,13 +317,22 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           body: JSON.stringify(nextData),
         });
       }
-      setIsSaving(false);
     },
-    [backendMode, adminToken]
+    [hasServerBackend, adminToken]
   );
 
   const refreshBookings = useCallback(async () => {
-    if (backendMode === 'server' && adminToken) {
+    if (isFirebaseAdmin) {
+      try {
+        const cloudBookings = await listBookingsFromFirestore();
+        setBookings(cloudBookings);
+        localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(cloudBookings));
+        return;
+      } catch {
+        // Fall through
+      }
+    }
+    if (hasServerBackend && adminToken) {
       const res = await safeFetchJson('/api/bookings', {
         headers: { 'x-admin-token': adminToken },
       });
@@ -210,12 +341,39 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(res.data));
       }
     }
-  }, [backendMode, adminToken]);
+  }, [isFirebaseAdmin, hasServerBackend, adminToken]);
+
+  const loginWithGoogle = async () => {
+    try {
+      const cred = await signInWithPopup(auth, googleAuthProvider);
+      const email = cred.user.email || '';
+      const authorized = await isEmailAuthorizedAdmin(email, cred.user.emailVerified);
+      if (!authorized) {
+        await signOut(auth);
+        return {
+          ok: false,
+          error: `Account "${email}" is not authorized as an SRS Admin. Ask an owner to invite this email in SEO & Security.`,
+        };
+      }
+      setIsFirebaseAdmin(true);
+      setAdminEmail(email.toLowerCase());
+      localStorage.setItem(ADMIN_EMAIL_KEY, email.toLowerCase());
+      setCloudConnected(true);
+      return { ok: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+      if (msg.includes('popup-closed-by-user')) {
+        return { ok: false, error: 'Sign-in popup was closed before completing.' };
+      }
+      return { ok: false, error: msg };
+    }
+  };
 
   const loginAdmin = async (email: string, password: string) => {
     const cleanEmail = email.trim().toLowerCase();
 
-    if (backendMode === 'server') {
+    // 1. Try Express backend auth if available (AI Studio / Node deployment)
+    if (hasServerBackend) {
       const res = await safeFetchJson('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -245,7 +403,21 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // Static / Local Fallback
+    // 2. Try Firebase Email/Password auth if enabled in Firebase Console
+    try {
+      const fbCred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      const authorized = await isEmailAuthorizedAdmin(fbCred.user.email, true);
+      if (authorized) {
+        setIsFirebaseAdmin(true);
+        setAdminEmail(cleanEmail);
+        localStorage.setItem(ADMIN_EMAIL_KEY, cleanEmail);
+        return { ok: true };
+      }
+    } catch {
+      // Fall through to configured corporate fallback if Email/Password isn't toggled in Firebase
+    }
+
+    // 3. Static fallback check
     let creds = DEFAULT_LOCAL_CREDS;
     try {
       const saved = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
@@ -266,11 +438,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { ok: false, error: 'Invalid email or password.' };
   };
 
-  const logoutAdmin = () => {
+  const logoutAdmin = async () => {
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+    } catch {
+      // Ignore signout error
+    }
     localStorage.removeItem(ADMIN_TOKEN_KEY);
     localStorage.removeItem(ADMIN_EMAIL_KEY);
     setAdminToken(null);
     setAdminEmail(null);
+    setIsFirebaseAdmin(false);
   };
 
   const changeAdminPassword = async (
@@ -282,7 +462,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return { ok: false, error: 'New password must be at least 6 characters.' };
     }
 
-    if (backendMode === 'server' && adminToken) {
+    if (hasServerBackend && adminToken) {
       const res = await safeFetchJson('/api/admin/change-password', {
         method: 'POST',
         headers: {
@@ -311,7 +491,6 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // Local fallback password update
     let creds = DEFAULT_LOCAL_CREDS;
     try {
       const saved = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
@@ -331,66 +510,159 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { ok: true };
   };
 
+  const inviteAdminEmail = async (email: string) => {
+    const clean = email.trim().toLowerCase();
+    if (!clean || !clean.includes('@')) {
+      return { ok: false, error: 'Please enter a valid Google email address.' };
+    }
+    if (!isFirebaseAdmin) {
+      return { ok: false, error: 'Sign in with Google Admin first to update cloud team access.' };
+    }
+    try {
+      await addAuthorizedAdminEmail(clean, adminEmail || 'admin');
+      const updated = await listAuthorizedAdminEmails();
+      setAuthorizedAdmins(updated);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Failed to authorize email.' };
+    }
+  };
+
+  const revokeAdminEmail = async (email: string) => {
+    if (!isFirebaseAdmin) return;
+    await removeAuthorizedAdminEmail(email);
+    const updated = await listAuthorizedAdminEmails();
+    setAuthorizedAdmins(updated);
+  };
+
   const updateCompanyInfo = async (companyInfo: CompanyInfo) => {
-    await persistCmsData({ ...siteData, companyInfo });
+    setIsSaving(true);
+    const nextData = { ...siteData, companyInfo };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await saveSiteConfigDoc('company', companyInfo, adminEmail || 'admin');
+    }
+    setIsSaving(false);
   };
 
   const updateHeroConfig = async (hero: SiteHeroConfig) => {
-    await persistCmsData({ ...siteData, hero });
+    setIsSaving(true);
+    const nextData = { ...siteData, hero };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await saveSiteConfigDoc('hero', hero, adminEmail || 'admin');
+    }
+    setIsSaving(false);
   };
 
   const updateSections = async (sections: HomeSectionsContent) => {
-    await persistCmsData({ ...siteData, sections });
+    setIsSaving(true);
+    const nextData = { ...siteData, sections };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await saveSiteConfigDoc('sections', sections, adminEmail || 'admin');
+    }
+    setIsSaving(false);
   };
 
   const updateSeo = async (seo: SiteSeoConfig) => {
-    await persistCmsData({ ...siteData, seo });
+    setIsSaving(true);
+    const nextData = { ...siteData, seo };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await saveSiteConfigDoc('seo', seo, adminEmail || 'admin');
+    }
+    setIsSaving(false);
   };
 
   const updateDivisions = async (divisions: BusinessDivision[]) => {
-    await persistCmsData({ ...siteData, divisions });
+    setIsSaving(true);
+    const nextData = { ...siteData, divisions };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await saveDivisionsToFirestore(divisions);
+    }
+    setIsSaving(false);
   };
 
   const addProperty = async (property: Property) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const nextData = {
       ...siteData,
       properties: [property, ...siteData.properties],
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await upsertPropertyInFirestore(property, 0);
+    }
+    setIsSaving(false);
   };
 
   const updateProperty = async (property: Property) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const idx = siteData.properties.findIndex((p) => p.id === property.id);
+    const nextData = {
       ...siteData,
       properties: siteData.properties.map((p) => (p.id === property.id ? property : p)),
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await upsertPropertyInFirestore(property, idx >= 0 ? idx : 0);
+    }
+    setIsSaving(false);
   };
 
   const deleteProperty = async (id: string) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const nextData = {
       ...siteData,
       properties: siteData.properties.filter((p) => p.id !== id),
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await deletePropertyInFirestore(id);
+    }
+    setIsSaving(false);
   };
 
   const addProject = async (project: CorporateProject) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const nextData = {
       ...siteData,
       projects: [project, ...siteData.projects],
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await upsertProjectInFirestore(project, 0);
+    }
+    setIsSaving(false);
   };
 
   const updateProject = async (project: CorporateProject) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const idx = siteData.projects.findIndex((p) => p.id === project.id);
+    const nextData = {
       ...siteData,
       projects: siteData.projects.map((p) => (p.id === project.id ? project : p)),
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await upsertProjectInFirestore(project, idx >= 0 ? idx : 0);
+    }
+    setIsSaving(false);
   };
 
   const deleteProject = async (id: string) => {
-    await persistCmsData({
+    setIsSaving(true);
+    const nextData = {
       ...siteData,
       projects: siteData.projects.filter((p) => p.id !== id),
-    });
+    };
+    await syncServerAndLocalCms(nextData);
+    if (isFirebaseAdmin) {
+      await deleteProjectInFirestore(id);
+    }
+    setIsSaving(false);
   };
 
   const addBooking: SiteDataContextValue['addBooking'] = async (input) => {
@@ -419,7 +691,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Ignore storage error
     }
 
-    if (backendMode === 'server') {
+    // Write directly to Cloud Firestore (public validated create rule)
+    createBookingInFirestore(newBooking).catch((err) => {
+      console.warn('Cloud booking write warning:', err);
+    });
+
+    if (hasServerBackend) {
       await safeFetchJson('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -427,7 +704,19 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       });
     }
 
-    return newBooking;
+    // Trigger serverless Email / Webhook alert
+    const notifyResult = await dispatchServerLeadNotification({
+      ...newBooking,
+      targetEmail: siteData.companyInfo.email,
+    });
+
+    trackLeadConversion(newBooking.source || 'Lead', newBooking.department);
+
+    return {
+      ...newBooking,
+      emailDispatched: notifyResult.emailSent,
+      webhookDispatched: notifyResult.webhookSent,
+    };
   };
 
   const updateBookingStatus = async (id: string, status: MeetingBooking['status']) => {
@@ -435,7 +724,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setBookings(nextBookings);
     localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(nextBookings));
 
-    if (backendMode === 'server' && adminToken) {
+    if (isFirebaseAdmin) {
+      await updateBookingStatusInFirestore(id, status);
+    }
+
+    if (hasServerBackend && adminToken) {
       await safeFetchJson(`/api/bookings/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         headers: {
@@ -452,7 +745,11 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setBookings(nextBookings);
     localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(nextBookings));
 
-    if (backendMode === 'server' && adminToken) {
+    if (isFirebaseAdmin) {
+      await deleteBookingInFirestore(id);
+    }
+
+    if (hasServerBackend && adminToken) {
       await safeFetchJson(`/api/bookings/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: { 'x-admin-token': adminToken },
@@ -463,7 +760,12 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const importSiteBackup = async (jsonString: string) => {
     try {
       const parsed = JSON.parse(jsonString) as Partial<SiteContentData>;
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.properties) || !Array.isArray(parsed.projects)) {
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        !Array.isArray(parsed.properties) ||
+        !Array.isArray(parsed.projects)
+      ) {
         return { ok: false, error: 'Invalid backup JSON format: missing properties or projects.' };
       }
       const merged: SiteContentData = {
@@ -474,7 +776,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         sections: { ...DEFAULT_SITE_CONTENT.sections, ...(parsed.sections || {}) },
         seo: { ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) },
       };
-      await persistCmsData(merged);
+      await syncServerAndLocalCms(merged);
+      if (isFirebaseAdmin) {
+        await seedAllCmsToFirestore(merged, adminEmail || 'admin');
+      }
       return { ok: true };
     } catch {
       return { ok: false, error: 'Could not parse JSON file.' };
@@ -489,11 +794,17 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         isLoading,
         isSaving,
         backendMode,
+        cloudConnected,
+        isFirebaseAdmin,
         isAuthenticated,
         adminEmail,
+        authorizedAdmins,
         loginAdmin,
+        loginWithGoogle,
         logoutAdmin,
         changeAdminPassword,
+        inviteAdminEmail,
+        revokeAdminEmail,
         updateCompanyInfo,
         updateHeroConfig,
         updateSections,

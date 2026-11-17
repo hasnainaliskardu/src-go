@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, MessageCircle, Send, CheckCircle2, Clock, Building2 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { buildLeadWhatsAppUrl } from '../utils/notifications';
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
@@ -17,6 +18,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
 
   const divisions = [
     'General Corporate Affairs',
@@ -27,7 +29,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    await addBooking({
+    const created = await addBooking({
       fullName: name,
       email,
       phone,
@@ -41,6 +43,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       channel: 'in_person',
     });
 
+    setLastWhatsappUrl(
+      buildLeadWhatsAppUrl(companyInfo.whatsapp, {
+        id: created.id,
+        fullName: name,
+        email,
+        phone,
+        department: division,
+        subject,
+        message,
+        source: 'Contact Inquiry',
+      })
+    );
     setIsSubmitting(false);
     setIsSuccess(true);
     setName('');
@@ -176,12 +190,25 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 <p className="text-sm text-[#717171] max-w-md mx-auto">
                   {sections.contactSuccessMessage}
                 </p>
-                <button
-                  onClick={() => setIsSuccess(false)}
-                  className="mt-4 px-8 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85"
-                >
-                  Submit Another Inquiry
-                </button>
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  {lastWhatsappUrl && (
+                    <a
+                      href={lastWhatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-7 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Send Copy on WhatsApp</span>
+                    </a>
+                  )}
+                  <button
+                    onClick={() => setIsSuccess(false)}
+                    className="px-8 py-3 rounded-full bg-[#121212] text-white text-xs font-bold hover:bg-black/85 cursor-pointer"
+                  >
+                    Submit Another Inquiry
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">

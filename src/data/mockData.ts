@@ -876,6 +876,7 @@ export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {
   metaDescription:
     'SRS Co. Private Limited operates across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, Crusher Plants, and Global Technology Services in Pakistan.',
   ogImage: '/assets/images/hero_modern_architecture_1794461372619.jpg',
+  gaMeasurementId: '',
 };
 
 export const DEFAULT_HOME_SECTIONS: HomeSectionsContent = {
