@@ -13,6 +13,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import { ImageWithFallback } from '../common/ImageWithFallback';
+import { BrandLogo } from '../common/BrandLogo';
 import { useSiteData } from '../../context/SiteDataContext';
 import { UserProfile, CorporateProject } from '../../types';
 
@@ -106,10 +107,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none shrink-0"
           aria-label={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd Home'}
         >
-          <img
-            src={siteData.companyInfo.logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+          <BrandLogo
+            src={siteData.companyInfo.logoUrl}
             alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
-            className="h-12 sm:h-14 w-auto max-w-[190px] object-contain transition-transform group-hover:scale-[1.03] duration-200"
+            className="h-11 sm:h-12 w-auto max-w-[180px] object-contain transition-transform group-hover:scale-[1.03] duration-200"
           />
         </button>
 

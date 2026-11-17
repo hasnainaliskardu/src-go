@@ -3,6 +3,7 @@ import { Save, Check } from 'lucide-react';
 import { HomeSectionsContent, CompanyInfo } from '../../types';
 import { OFFICIAL_SRS_LOGO_URL } from '../../data/mockData';
 import { ImagePickerField } from './ImagePickerField';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface SectionsCompanyTabProps {
   sections: HomeSectionsContent;
@@ -118,8 +119,8 @@ export const SectionsCompanyTab: React.FC<SectionsCompanyTabProps> = ({
 
             <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
               <span className="text-[11px] font-bold text-[#717171]">Live Header Preview:</span>
-              <img
-                src={compDraft.logoUrl || OFFICIAL_SRS_LOGO_URL}
+              <BrandLogo
+                src={compDraft.logoUrl}
                 alt={compDraft.fullName}
                 className="h-12 w-auto max-w-[170px] object-contain"
               />

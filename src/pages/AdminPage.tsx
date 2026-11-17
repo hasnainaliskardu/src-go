@@ -16,6 +16,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { BrandLogo } from '../components/common/BrandLogo';
 import { HeroMediaTab } from '../components/admin/HeroMediaTab';
 import { PropertiesTab } from '../components/admin/PropertiesTab';
 import { ProjectsTab } from '../components/admin/ProjectsTab';
@@ -108,8 +109,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('/')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <img
-              src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+            <BrandLogo
+              src={logoUrl}
               alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
               className="h-12 sm:h-14 w-auto max-w-[180px] object-contain"
             />
@@ -246,8 +247,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         <div className="p-5 space-y-6">
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 px-2">
-            <img
-              src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+            <BrandLogo
+              src={logoUrl}
               alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
               className="h-12 w-auto max-w-[140px] object-contain"
             />
@@ -316,8 +317,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           <div className="w-72 bg-white h-full p-5 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <img
-                  src={logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+                <BrandLogo
+                  src={logoUrl}
                   alt={siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
                   className="h-11 w-auto max-w-[150px] object-contain"
                 />

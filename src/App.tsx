@@ -150,37 +150,88 @@ function AppContent() {
     }
   }, [user]);
 
-  // Sync dynamic SEO title, meta description, canonical URL & robots directive
+  // Sync dynamic per-route SEO title, meta description, OpenGraph, canonical URL & robots directive
   useEffect(() => {
     const seo = siteData.seo;
+    const brandName = siteData.companyInfo.fullName || 'SRS & Co (Pvt) Ltd';
     const isAdminRoute = currentPath === '/admin';
+    const cleanDomain = (seo?.domain || 'srspakistan.com')
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '');
+    const baseUrl = `https://${cleanDomain}`;
+    const canonicalUrl = `${baseUrl}${currentPath === '/' ? '/' : currentPath}`;
+
+    let pageTitle = seo?.siteTitle || `${brandName} — Real Estate & Industrial Group`;
+    let pageDescription =
+      seo?.metaDescription ||
+      `${brandName} delivers real estate, civil construction, pipe manufacturing, agriculture, crusher plants, and BPO solutions across Pakistan.`;
+    let pageImage = seo?.ogImage || '/assets/images/hero_modern_architecture_1794461372619.jpg';
+
     if (isAdminRoute) {
-      document.title = `Admin CMS — ${siteData.companyInfo.fullName}`;
-    } else if (seo?.siteTitle) {
-      document.title = seo.siteTitle;
+      pageTitle = `Admin CMS — ${brandName}`;
+    } else if (currentPath === '/about') {
+      pageTitle = `About Us — ${brandName}`;
+      pageDescription = `Learn about ${brandName}, our 25+ year corporate heritage, 6 operating industries, and governance across Pakistan.`;
+    } else if (currentPath === '/projects') {
+      pageTitle = `Corporate Projects — ${brandName}`;
+      pageDescription = `Explore ${brandName} construction sites, industrial pipe manufacturing, agriculture farms, crusher plants, and BPO operations.`;
+    } else if (currentPath.startsWith('/projects/')) {
+      const slug = currentPath.replace('/projects/', '').split('?')[0];
+      const matchedProj = projects.find((p) => p.slug === slug);
+      if (matchedProj) {
+        pageTitle = `${matchedProj.name} — ${brandName}`;
+        pageDescription = matchedProj.shortDescription || pageDescription;
+        if (matchedProj.image) pageImage = matchedProj.image;
+      }
+    } else if (currentPath === '/properties') {
+      pageTitle = `Luxury Properties in Skardu — ${brandName}`;
+      pageDescription = `Browse residential apartments, mountain villas, and luxury off-plan properties in Skardu by ${brandName}.`;
+    } else if (currentPath.startsWith('/property/')) {
+      const slug = currentPath.replace('/property/', '').split('?')[0];
+      const matchedProp = properties.find((p) => p.slug === slug);
+      if (matchedProp) {
+        pageTitle = `${matchedProp.name} (${matchedProp.city}) — ${brandName}`;
+        pageDescription = matchedProp.shortDescription || pageDescription;
+        if (matchedProp.images?.[0]) pageImage = matchedProp.images[0];
+      }
+    } else if (currentPath === '/contact') {
+      pageTitle = `Contact Us — ${brandName}`;
+      pageDescription = `Contact ${brandName} offices in Islamabad, Rawalpindi, and Skardu for real estate, construction tenders, and procurement.`;
+    } else if (currentPath === '/book-meeting') {
+      pageTitle = `Book a Corporate Meeting — ${brandName}`;
+      pageDescription = `Schedule an executive consultation or site visit with ${brandName} directors.`;
     }
 
-    const robotsMeta = document.querySelector('meta[name="robots"]');
-    if (robotsMeta) {
-      robotsMeta.setAttribute('content', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
-    }
+    document.title = pageTitle;
 
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta && seo?.metaDescription) {
-      descMeta.setAttribute('content', seo.metaDescription);
-    }
+    const setMetaTag = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el && content) el.setAttribute('content', content);
+    };
+
+    const resolvedOgImage = pageImage.startsWith('http')
+      ? pageImage
+      : `${baseUrl}${pageImage.startsWith('/') ? pageImage : `/${pageImage}`}`;
+
+    setMetaTag('meta[name="robots"]', isAdminRoute ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
+    setMetaTag('meta[name="description"]', pageDescription);
+    setMetaTag('meta[property="og:title"]', pageTitle);
+    setMetaTag('meta[property="og:description"]', pageDescription);
+    setMetaTag('meta[property="og:url"]', canonicalUrl);
+    setMetaTag('meta[property="og:image"]', resolvedOgImage);
+    setMetaTag('meta[name="twitter:title"]', pageTitle);
+    setMetaTag('meta[name="twitter:description"]', pageDescription);
+    setMetaTag('meta[name="twitter:image"]', resolvedOgImage);
 
     const canonicalLink = document.querySelector('link[rel="canonical"]');
-    if (canonicalLink && seo?.domain) {
-      const cleanDomain = seo.domain.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-      const cleanPath = currentPath === '/' ? '/' : currentPath;
-      canonicalLink.setAttribute('href', `https://${cleanDomain}${cleanPath}`);
+    if (canonicalLink) {
+      canonicalLink.setAttribute('href', canonicalUrl);
     }
 
     if (!isAdminRoute) {
-      trackPublicPageView(currentPath, document.title, seo?.gaMeasurementId);
+      trackPublicPageView(currentPath, pageTitle, seo?.gaMeasurementId);
     }
-  }, [currentPath, siteData.seo, siteData.companyInfo.fullName]);
+  }, [currentPath, siteData.seo, siteData.companyInfo.fullName, projects, properties]);
 
   const navigateTo = (path: string) => {
     const normalized = normalizeRoutePath(path);

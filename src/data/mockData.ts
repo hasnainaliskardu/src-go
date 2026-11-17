@@ -12,7 +12,7 @@ import {
   MeetingBooking,
 } from '../types';
 
-export const OFFICIAL_SRS_LOGO_URL = '/assets/aistudio/SRS_logo_5af24125.png';
+export const OFFICIAL_SRS_LOGO_URL = '/srs-logo.png';
 
 export const SRS_COMPANY_INFO: CompanyInfo = {
   name: 'SRS',
@@ -841,7 +841,7 @@ export const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export const AVAILABLE_SITE_IMAGES: { label: string; url: string; category: string }[] = [
-  { label: 'Official SRS & Co (Pvt) Ltd Brand Logo', url: '/assets/aistudio/SRS_logo_5af24125.png', category: 'Branding' },
+  { label: 'Official SRS & Co (Pvt) Ltd Brand Logo', url: '/srs-logo.png', category: 'Branding' },
   { label: 'Modern Alpine Architecture (Hero)', url: '/assets/images/hero_modern_architecture_1794461372619.jpg', category: 'Real Estate' },
   { label: 'Mountain Terrace Residency', url: '/assets/images/architecture_mountain_terrace_1794461397688.jpg', category: 'Real Estate' },
   { label: 'Green Valley Residential', url: '/assets/images/architecture_green_valley_1794461373979.jpg', category: 'Real Estate' },
@@ -875,9 +875,9 @@ export const DEFAULT_HERO_CONFIG: SiteHeroConfig = {
 
 export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {
   domain: 'srspakistan.com',
-  siteTitle: 'SRS & Co (Pvt) Ltd — Real Estate, Construction & Industrial Group Pakistan',
+  siteTitle: 'SRS & Co (Pvt) Ltd — Real Estate & Industrial Group',
   metaDescription:
-    'SRS & Co (Pvt) Ltd operates across Real Estate, Civil Construction, Pipe Manufacturing, Agriculture, Crusher Plants, and Global Technology Services in Pakistan.',
+    'SRS & Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, crusher plants, and BPO solutions across Pakistan.',
   ogImage: '/assets/images/hero_modern_architecture_1794461372619.jpg',
   gaMeasurementId: '',
 };

@@ -4,56 +4,91 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#121212" />
-    <link rel="icon" type="image/png" href="/assets/aistudio/SRS_logo_5af24125.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/assets/aistudio/SRS_logo_5af24125.png" />
-    <title>SRS &amp; Co (Pvt) Ltd — Real Estate, Construction &amp; Industrial Group</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>SRS &amp; Co (Pvt) Ltd — Real Estate &amp; Industrial Group</title>
     <meta
       name="description"
-      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, industrial crushing, and BPO solutions across Pakistan."
+      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, crusher plants, and BPO solutions across Pakistan."
     />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://srspakistan.com/" />
 
     <!-- OpenGraph Social Cards -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
     <meta property="og:site_name" content="SRS &amp; Co (Pvt) Ltd" />
     <meta property="og:url" content="https://srspakistan.com/" />
-    <meta property="og:title" content="SRS &amp; Co (Pvt) Ltd — Real Estate, Construction &amp; Industrial Group" />
+    <meta property="og:title" content="SRS &amp; Co (Pvt) Ltd — Real Estate &amp; Industrial Group" />
     <meta
       property="og:description"
-      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, industrial crushing, and BPO solutions across Pakistan."
+      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, crusher plants, and BPO solutions across Pakistan."
     />
     <meta property="og:image" content="https://srspakistan.com/assets/images/hero_modern_architecture_1794461372619.jpg" />
+    <meta property="og:image:alt" content="SRS &amp; Co (Pvt) Ltd Corporate Developments Pakistan" />
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SRS &amp; Co (Pvt) Ltd — Real Estate, Construction &amp; Industrial Group" />
+    <meta name="twitter:title" content="SRS &amp; Co (Pvt) Ltd — Real Estate &amp; Industrial Group" />
     <meta
       name="twitter:description"
-      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, industrial crushing, and BPO solutions across Pakistan."
+      content="SRS &amp; Co (Pvt) Ltd delivers real estate, civil construction, pipe manufacturing, agriculture, crusher plants, and BPO solutions across Pakistan."
     />
     <meta name="twitter:image" content="https://srspakistan.com/assets/images/hero_modern_architecture_1794461372619.jpg" />
 
-    <!-- Schema.org Structured Data -->
+    <!-- Schema.org Structured Data (Google Search Logo & Site Name) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Corporation",
-        "name": "SRS & Co (Pvt) Ltd",
-        "alternateName": ["SRS Co. Private Limited", "SRS Pakistan"],
-        "url": "https://srspakistan.com",
-        "logo": "https://srspakistan.com/assets/aistudio/SRS_logo_5af24125.png",
-        "description": "Diversified multi-industry corporate group operating across Real Estate, Civil Construction, Pipe Manufacturing, Modern Agriculture, Crusher Plants, and Global BPO Technology Services in Pakistan.",
-        "foundingDate": "2001",
-        "email": "info@srspakistan.com",
-        "telephone": "+92 51 8443900",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Blue Area",
-          "addressLocality": "Islamabad",
-          "addressCountry": "PK"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://srspakistan.com/#website",
+            "url": "https://srspakistan.com/",
+            "name": "SRS & Co (Pvt) Ltd",
+            "alternateName": ["SRS Pakistan", "SRS Co. Private Limited"],
+            "publisher": {
+              "@id": "https://srspakistan.com/#organization"
+            }
+          },
+          {
+            "@type": "Corporation",
+            "@id": "https://srspakistan.com/#organization",
+            "name": "SRS & Co (Pvt) Ltd",
+            "alternateName": ["SRS Co. Private Limited", "SRS Pakistan"],
+            "url": "https://srspakistan.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://srspakistan.com/srs-logo.png",
+              "width": 952,
+              "height": 874,
+              "caption": "SRS & Co (Pvt) Ltd Official Logo"
+            },
+            "image": "https://srspakistan.com/srs-logo.png",
+            "description": "Diversified multi-industry corporate group operating across Real Estate, Civil Construction, Pipe Manufacturing, Modern Agriculture, Crusher Plants, and Global BPO Technology Services in Pakistan.",
+            "foundingDate": "2001",
+            "email": "info@srspakistan.com",
+            "telephone": "+92 51 8443900",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Blue Area",
+              "addressLocality": "Islamabad",
+              "addressCountry": "PK"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+92 300 8594123",
+              "contactType": "customer service",
+              "areaServed": "PK",
+              "availableLanguage": ["English", "Urdu"]
+            }
+          }
+        ]
       }
     </script>
 

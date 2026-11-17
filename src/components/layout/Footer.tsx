@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Instagram, Facebook, MessageCircle, Mail, MapPin, Building2 } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -18,8 +19,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Left Column: Brand & Bio */}
           <div className="md:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <img
-                src={companyInfo.logoUrl || '/assets/aistudio/SRS_logo_5af24125.png'}
+              <BrandLogo
+                src={companyInfo.logoUrl}
                 alt={companyInfo.fullName || 'SRS & Co (Pvt) Ltd'}
                 className="h-16 sm:h-20 w-auto max-w-[220px] object-contain"
               />
