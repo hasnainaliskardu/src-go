@@ -432,7 +432,8 @@ async function startServer() {
   });
 
   // Mount Vite middleware in development or serve static build in production
-  if (process.env.NODE_ENV !== 'production') {
+  const isProductionBundle = process.env.NODE_ENV === 'production' || __filename.endsWith('.js');
+  if (!isProductionBundle) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },

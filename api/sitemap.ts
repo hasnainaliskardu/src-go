@@ -17,14 +17,23 @@ const FALLBACK_PROPERTY_SLUGS = [
 
 async function fetchSlugsFromFirestore(collectionName: string): Promise<string[]> {
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/${collectionName}?pageSize=100`;
-    const res = await fetch(url);
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents:runQuery?key=${firebaseConfig.apiKey}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: collectionName }],
+          limit: 100,
+        },
+      }),
+    });
     if (!res.ok) return [];
-    const data = (await res.json()) as {
-      documents?: Array<{ fields?: { slug?: { stringValue?: string } } }>;
-    };
-    return (data.documents || [])
-      .map((doc) => doc.fields?.slug?.stringValue)
+    const rows = (await res.json()) as Array<{
+      document?: { fields?: { slug?: { stringValue?: string } } };
+    }>;
+    return rows
+      .map((row) => row.document?.fields?.slug?.stringValue)
       .filter((slug): slug is string => Boolean(slug));
   } catch {
     return [];
